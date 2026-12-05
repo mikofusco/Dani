@@ -163,7 +163,7 @@
         </div>`;
       body.append(done);
       confetti(wrap);
-      opts.owl("celebrate", perfect ? `Flawless! +${xp} XP. You're a natural! 🌱` : `Great practice! +${xp} XP. Every word counts.`);
+      opts.owl("celebrate", perfect ? `Flawless! +${xp} XP. You're a natural! 🎧` : `Great practice! +${xp} XP. Every word counts.`);
       footer({ state: "right", btn: "Done", onClick: () => opts.onExit && opts.onExit() });
       opts.onDone && opts.onDone({ correct: correctCount, total: qs.length, xp });
     }

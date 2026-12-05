@@ -1,9 +1,9 @@
-// Sprout: Duoogle's original owl mascot. Flat vector art (crisp at any size) with six expressions.
+// Sprout: Duoogle's original owl mascot (wears headphones). Flat vector art (crisp at any size) with six expressions.
 // Moods: idle, think (curious), surprised, cheer (happy), sad (disappointed), celebrate (excited).
 (function () {
   const NAME = "Sprout";
   const C = {
-    body: "#58CC02", dark: "#46A302", belly: "#E3FCB8", leaf: "#89E219", stem: "#46A302",
+    body: "#58CC02", dark: "#46A302", belly: "#E3FCB8", band: "#1CB0F6", cup: "#1480C4",
     eye: "#FFFFFF", pupil: "#1F2A37", beak: "#FF9600", mouth: "#C2410C", cheek: "#FF8FA3", feet: "#FF9600",
   };
   const EYES = { l: 46, r: 74, y: 50 };
@@ -23,13 +23,16 @@
     return wing("l") + wing("r");
   }
 
-  // The leaf on Sprout's head: perks up, sways or droops with his mood.
-  function sprout(mood) {
-    const tilt = { sad: 40, think: -18, surprised: -4, celebrate: -8 }[mood] || 0;
-    return `<g class="mascot-sprout"><g transform="rotate(${tilt} 60 21)">
-      <path d="M60 21 C59 14 60 9 64 6" stroke="${C.stem}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M64 6 C71 1 81 3 83 10 C76 15 67 14 64 6 Z" fill="${C.leaf}"/>
-      <path d="M66 7 C71 7 76 8 80 10" stroke="${C.stem}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  // Sprout's signature headphones: they bounce, tilt and slip with his mood.
+  function phones(mood) {
+    const tilt = { sad: 6, think: -7 }[mood] || 0;
+    const drop = mood === "sad" ? 3 : 0;
+    return `<g class="mascot-phones"><g transform="translate(0 ${drop}) rotate(${tilt} 60 40)">
+      <path d="M21 52 C19 4 101 4 99 52" stroke="${C.band}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      <rect x="11" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
+      <rect x="94" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
+      <rect x="15" y="45" width="7" height="15" rx="3.5" fill="${C.band}"/>
+      <rect x="98" y="45" width="7" height="15" rx="3.5" fill="${C.band}"/>
     </g></g>`;
   }
 
@@ -86,11 +89,11 @@
       `<ellipse cx="${cx}" cy="${i === 1 ? 110 : 108.5}" rx="3.6" ry="3" fill="${C.feet}"/>`).join("");
     return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"
         role="img" aria-label="${NAME} the owl" shape-rendering="geometricPrecision">
-      ${sprout(mood)}
       ${wings(mood)}
       <path d="M60 19 C87 19 101 46 101 70 C101 94 83 108 60 108 C37 108 19 94 19 70 C19 46 33 19 60 19 Z" fill="${C.body}"/>
       <ellipse cx="60" cy="88" rx="23" ry="16" fill="${C.belly}"/>
       ${face(mood)}
+      ${phones(mood)}
       ${foot(46)}${foot(74)}
     </svg>`;
   }
