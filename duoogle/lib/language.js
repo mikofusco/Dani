@@ -146,5 +146,43 @@
     return list.filter((w) => w.toLowerCase() !== source.toLowerCase());
   }
 
-  self.DUOOGLE_LANG = { LANGS, SOURCE_NAMES, soundsLike, tokens, keyWords, commonFor };
+  // --- Understanding the search ---
+  // Finds the word or phrase the user actually wants, e.g. "how do you say cat in french" -> "cat" (French).
+  const NAME_TO_CODE = {};
+  for (const [code, l] of Object.entries(LANGS)) NAME_TO_CODE[l.name.toLowerCase()] = code;
+  Object.assign(NAME_TO_CODE, { mandarin: "zh-CN", "brazilian portuguese": "pt", farsi: null, english: "en",
+    español: "es", espanol: "es", français: "fr", francais: "fr", deutsch: "de", italiano: "it", português: "pt", portugues: "pt",
+    "日本語": "ja", "한국어": "ko", "中文": "zh-CN" });
+  const LANG_RE = Object.keys(NAME_TO_CODE).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+
+  function parseQuery(raw) {
+    let q = raw
+      .replace(/\b(?:site|filetype|inurl|intitle|intext|related|before|after):\S+/gi, " ")
+      .replace(/(^|\s)-\S+/g, " ")
+      .replace(/["“”]/g, "")
+      .replace(/\s+/g, " ").trim();
+    let lang = null;
+    const take = (m, group, langGroup) => {
+      if (!m) return false;
+      if (langGroup && m[langGroup]) lang = NAME_TO_CODE[m[langGroup].toLowerCase()] || null;
+      q = m[group].trim();
+      return true;
+    };
+    const L = `(${LANG_RE})`;
+    const patterns = [
+      [new RegExp(`^(?:how (?:do|would|to) (?:you |i )?say|how is|what is|what's|whats)\\s+(.+?)\\s+in\\s+${L}\\??$`, "i"), 1, 2],
+      [new RegExp(`^translate\\s+(.+?)\\s+(?:to|into|in)\\s+${L}$`, "i"), 1, 2],
+      [new RegExp(`^(.+?)\\s+(?:in|to|into)\\s+${L}(?:\\s+translation)?$`, "i"), 1, 2],
+      [new RegExp(`^${L}\\s+(?:word|translation)\\s+for\\s+(.+)$`, "i"), 2, 1],
+      [/^(?:define|definition of|meaning of|translate|synonyms? (?:of|for)|pronounce|how to pronounce|how to spell|spell)\s+(.+)$/i, 1],
+      [/^what (?:does|do|is)\s+(.+?)\s+mean\??$/i, 1],
+      [/^(.+?)\s+(?:meaning|definition|define|translation|translate|synonyms?|pronunciation)$/i, 1],
+    ];
+    for (const [re, g, lg] of patterns) if (take(q.match(re), g, lg)) break;
+    q = q.replace(/^[\s?!.,;:]+|[\s?!.,;:]+$/g, "").slice(0, 250).trim();
+    if (lang === "en") lang = null;
+    return { text: q || raw.trim().slice(0, 250), lang };
+  }
+
+  self.DUOOGLE_LANG = { LANGS, SOURCE_NAMES, soundsLike, tokens, keyWords, commonFor, parseQuery };
 })();

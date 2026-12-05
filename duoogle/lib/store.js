@@ -15,6 +15,7 @@
     totalCorrect: 0,
     totalAnswered: 0,
     cardMinimized: false,
+    sound: true,
   };
 
   function dayStr(d = new Date()) {

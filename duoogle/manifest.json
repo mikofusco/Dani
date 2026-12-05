@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Duoogle",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Translate anything you search on Google and practice it with quick, playful lessons.",
   "icons": {
     "16": "icons/icon16.png",
@@ -38,6 +38,7 @@
         "lib/mascot.js",
         "lib/store.js",
         "lib/engine.js",
+        "lib/sound.js",
         "lib/lesson-ui.js",
         "lib/quiz.js",
         "content/content.js"

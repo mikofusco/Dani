@@ -27,3 +27,4 @@ select { font: inherit; font-size: 14px; padding: 8px; border: 2px solid var(--l
 .p-foot { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
 .dg-options-row { grid-template-columns: 1fr 1fr 1fr; }
 .dg-option { font-size: 14px; padding: 8px 10px; }
+.p-settings label:first-child { grid-column: span 2; }

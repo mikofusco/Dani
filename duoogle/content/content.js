@@ -6,7 +6,9 @@
   const base = (code) => (code || "").split("-")[0].toLowerCase();
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  let host, root, state, query = null, loadToken = 0;
+  let host, root, state, query = null, rawQuery = null, queryLang = null, loadToken = 0;
+  const SND = self.DUOOGLE_SOUND;
+  const curLang = () => queryLang || state.lang;
   let ui = null; // references to the card's parts
 
   const getQuery = () => (new URLSearchParams(location.search).get("q") || "").trim();
@@ -56,27 +58,39 @@
     return `I learned the word “${text}” today.`;
   }
 
-  async function translateText(text) {
-    const lang = state.lang;
-    const r = await Q.send({ type: "translate", text, tl: lang });
+  // Last-resort translator built into recent Chrome versions (works on-device, no network).
+  async function chromeTranslate(text, lang) {
+    try {
+      if (!("Translator" in self)) return null;
+      const opts = { sourceLanguage: "en", targetLanguage: base(lang) };
+      if ((await Translator.availability(opts)) === "unavailable") return null;
+      const t = await Translator.create(opts);
+      const out = await t.translate(text);
+      return out ? { ok: true, text: out, src: "en", translit: "", dict: [], examples: [], engine: "chrome" } : null;
+    } catch { return null; }
+  }
+
+  async function translateText(text, lang = state.lang) {
+    let r = await Q.send({ type: "translate", text, tl: lang });
+    if (!r || !r.ok) r = await chromeTranslate(text, lang);
     if (!r || !r.ok) return null;
     const terms = (r.dict || []).flatMap((d) => d.terms);
     let f;
     // Single words are sometimes mis-detected (e.g. "mariposa" read as English and returned unchanged).
     const unchanged = r.text.trim().toLowerCase() === text.trim().toLowerCase();
+    let back = null;
     if ((base(r.src) === base(lang) || unchanged) && base(lang) !== "en") {
+      back = await Q.send({ type: "translate", text, tl: "en", sl: lang });
+      if (back && back.ok && back.text.trim().toLowerCase() === text.trim().toLowerCase()) back = null; // same word in both
+    }
+    if (back && back.ok) {
       // The search is already in the learning language: show its English meaning instead.
-      const back = await Q.send({ type: "translate", text, tl: "en", sl: lang });
-      if (!back || !back.ok) return null;
-      if (unchanged && back.text.trim().toLowerCase() === text.trim().toLowerCase()) {
-        back.text = text; // a name or word that's the same in both languages
-      }
       f = { en: back.text, word: text, lang, src: lang, reversed: true, engine: back.engine,
         pron: pronFor(text, lang, back.srcTranslit && !/[ˈˌ]/.test(back.srcTranslit) ? back.srcTranslit : ""),
         pos: (back.dict[0] || {}).pos || "", alts: [] };
     } else {
       f = { en: text, word: r.text, lang, src: r.src, engine: r.engine, pron: pronFor(r.text, lang, r.translit),
-        pos: (r.dict[0] || {}).pos || "",
+        pos: (r.dict[0] || {}).pos || "", same: unchanged,
         alts: [...new Set(terms)].filter((t) => t.toLowerCase() !== r.text.toLowerCase()).slice(0, 4) };
     }
     f.example = ""; f.exampleEn = "";
@@ -118,8 +132,8 @@
     const sel = el("select", "dg-lang-select");
     sel.title = "Language you're learning";
     for (const [code, l] of Object.entries(LG.LANGS)) sel.add(new Option(`${l.flag} ${l.name}`, code));
-    sel.value = state.lang;
-    sel.onchange = async () => { state = await S.update((s) => { s.lang = sel.value; }); refreshStats(); loadText(ui.current, true); };
+    sel.value = curLang();
+    sel.onchange = async () => { queryLang = null; state = await S.update((s) => { s.lang = sel.value; }); refreshStats(); loadText(ui.current, true); };
     const stats = el("div", "dg-head-stats");
     const minBtn = el("button", "dg-icon-btn", state.cardMinimized ? "▾" : "▴");
     minBtn.title = state.cardMinimized ? "Expand" : "Minimize";
@@ -128,7 +142,15 @@
       card.classList.toggle("dg-min", state.cardMinimized);
       minBtn.textContent = state.cardMinimized ? "▾" : "▴";
     };
-    head.append(sel, el("div", "dg-spacer"), stats, minBtn);
+    const sndBtn = el("button", "dg-icon-btn", state.sound === false ? "🔇" : "🔔");
+    sndBtn.title = "Sound effects on/off";
+    sndBtn.onclick = async () => {
+      state = await S.update((s) => { s.sound = s.sound === false; });
+      SND.setEnabled(state.sound !== false);
+      sndBtn.textContent = state.sound === false ? "🔇" : "🔔";
+      if (state.sound !== false) SND.play("correct");
+    };
+    head.append(sel, el("div", "dg-spacer"), stats, sndBtn, minBtn);
 
     const body = el("div", "dg-body");
     const owlRow = el("div", "dg-owl-row");
@@ -186,10 +208,10 @@
     ui.current = text;
     ui.focus = null;
     const my = ++loadToken;
-    const LN = LG.LANGS[state.lang].name;
+    const LN = LG.LANGS[curLang()].name;
     ui.owl("think", `Translating “${esc(text)}” into ${LN}…`);
     ui.main.innerHTML = `<div class="dg-skel"><i></i><i></i><i></i></div>`;
-    const f = await translateText(text);
+    const f = await translateText(text, curLang());
     if (my !== loadToken) return;
     if (!f) {
       ui.owl("sad", "Hmm, I couldn't reach the translator. Check your connection and try again.");
@@ -205,12 +227,13 @@
   }
 
   function showResult(f) {
-    const lang = state.lang, LN = LG.LANGS[lang].name;
+    const lang = f.lang, LN = LG.LANGS[lang].name;
     const srcName = f.reversed ? LN : LG.SOURCE_NAMES[f.src] || LG.SOURCE_NAMES[base(f.src)] || "Your search";
     const sentence = LG.tokens(f.en).length >= 4 || LG.tokens(f.word).length >= 4;
     const saved = S.isSaved(state, lang, f.en);
     ui.owl("surprised", f.reversed
       ? `You searched in ${LN}! “${esc(f.word)}” means “${esc(f.en)}”.`
+      : f.same ? `“${esc(f.en)}” is the same word in ${LN}! Tap 🔊 to hear how it's said.`
       : sentence ? `Here's your whole search in ${LN}. I picked out some useful words too!`
       : `“${esc(f.en)}” in ${LN} is “${esc(f.word)}”. Tap 🔊 and say it with me!`, 1400);
 
@@ -261,7 +284,7 @@
     const box = ui.main.querySelector(".dg-vocab");
     const words = LG.keyWords(f.en, 5);
     if (!words.length) return;
-    const r = await Q.send({ type: "translateMany", lines: words, tl: state.lang, sl: f.src || "auto" });
+    const r = await Q.send({ type: "translateMany", lines: words, tl: f.lang, sl: f.src || "auto" });
     if (!r || !r.ok || ui.focus !== f) return;
     box.innerHTML = `<div class="dg-section">Useful words in your search</div>`;
     const list = el("div", "dg-vocab-list");
@@ -282,11 +305,11 @@
 
   // Quick check right after the translation, then an optional full mini lesson.
   async function prepareQuiz(f) {
-    const extra = state.history.filter((h) => h.lang === state.lang);
-    const pool = await Q.distractors(f, state.lang, S.level(state), extra);
+    const extra = state.history.filter((h) => h.lang === f.lang);
+    const pool = await Q.distractors(f, f.lang, S.level(state), extra);
     if (ui.focus !== f || pool.length < 3) return;
     const quick = ui.main.querySelector(".dg-quick");
-    const q = Q.choiceQuestion(f, E.shuffle(pool), LG.LANGS[state.lang].name);
+    const q = Q.choiceQuestion(f, E.shuffle(pool), LG.LANGS[f.lang].name);
     quick.innerHTML = `<div class="dg-section">Quick check</div><div class="dg-quick-q">${esc(q.prompt)}</div>`;
     const grid = el("div", "dg-options");
     q.options.forEach((o) => {
@@ -296,10 +319,11 @@
         const right = q.options.find((x) => x.correct);
         b.classList.add(o.correct ? "is-right" : "is-wrong");
         if (!o.correct) [...grid.children][q.options.indexOf(right)].classList.add("is-right");
-        L.speak(f.word, state.lang);
+        L.speak(f.word, f.lang);
+        SND.play(o.correct ? "correct" : "wrong");
         if (o.correct) { ui.owl("cheer", "Yes! That's it! +5 XP 🎉"); setTimeout(() => ui.owl("celebrate", null, 1400), 950); }
         else ui.owl("sad", `So close! It's “${esc(f.word)}”${f.pron ? `, said “${esc(f.pron)}”` : ""}. You'll get it next time!`);
-        state = await S.update((s) => { S.recordAnswer(s, s.lang, f.en, o.correct); if (o.correct) S.completeLesson(s, 5); });
+        state = await S.update((s) => { S.recordAnswer(s, f.lang, f.en, o.correct); if (o.correct) S.completeLesson(s, 5); });
         refreshStats();
       };
       grid.append(b);
@@ -309,7 +333,7 @@
     const start = ui.main.querySelector(".dg-start");
     start.disabled = false;
     start.onclick = () => {
-      const lang = state.lang;
+      const lang = f.lang;
       L.run(ui.main, {
         lesson: Q.buildLesson(f, pool, lang), lang, owl: ui.owl,
         onAnswer: (c, ok) => S.update((s) => S.recordAnswer(s, lang, c.en, ok)),
@@ -318,6 +342,7 @@
           state = await S.update((s) => S.completeLesson(s, xp));
           refreshStats();
           if (before < state.dailyGoal && state.today.xp >= state.dailyGoal) {
+            setTimeout(() => SND.play("celebrate"), 1200);
             setTimeout(() => ui.owl("celebrate", `Daily goal reached! 🔥 ${state.streak} day streak!`), 1200);
           }
         },
@@ -360,10 +385,15 @@
 
   // ---------- Start ----------
   async function run() {
-    const q = getQuery();
-    if (!q || q === query) return;
-    query = q;
+    const raw = getQuery();
+    if (!raw || raw === rawQuery) return;
+    rawQuery = raw;
+    const parsed = LG.parseQuery(raw);
+    query = parsed.text;
+    queryLang = parsed.lang && LG.LANGS[parsed.lang] ? parsed.lang : null;
     state = await S.load();
+    SND.setEnabled(state.sound !== false);
+    const q = query;
     mount();
     buildCard();
     loadText(q, true);
@@ -373,7 +403,8 @@
   chrome.storage.onChanged.addListener(async (changes) => {
     const n = changes.duoogle && changes.duoogle.newValue, o = changes.duoogle && changes.duoogle.oldValue;
     if (!n || !o || !ui) return;
-    if (n.lang !== o.lang && n.lang !== state.lang) { state = await S.load(); ui.sel.value = state.lang; refreshStats(); loadText(ui.current, true); }
+    if (n.sound !== o.sound) SND.setEnabled(n.sound !== false);
+    if (n.lang !== o.lang && n.lang !== state.lang) { state = await S.load(); queryLang = null; ui.sel.value = state.lang; refreshStats(); loadText(ui.current, true); }
     else if (n.dailyGoal !== o.dailyGoal) { state = await S.load(); refreshStats(); }
   });
 

@@ -24,6 +24,8 @@
     const pct = state.today.xp / state.dailyGoal;
     $("lang").value = lang;
     $("goal").value = String(state.dailyGoal);
+    $("sound").value = state.sound === false ? "off" : "on";
+    DUOOGLE_SOUND.setEnabled(state.sound !== false);
     if (headDuo.mood !== (pct >= 1 ? "celebrate" : "idle")) headDuo.set(pct >= 1 ? "celebrate" : "idle");
     $("greet").textContent = pct >= 1 ? `Goal smashed! ${M.NAME} is proud of you.`
       : state.today.xp > 0 ? `${M.NAME} says: keep it going!`
@@ -55,6 +57,11 @@
   }
 
   $("lang").onchange = async (e) => { state = await S.update((s) => { s.lang = e.target.value; }); draw(); };
+  $("sound").onchange = async (e) => {
+    state = await S.update((s) => { s.sound = e.target.value === "on"; });
+    DUOOGLE_SOUND.setEnabled(state.sound);
+    if (state.sound) DUOOGLE_SOUND.play("correct");
+  };
   $("goal").onchange = async (e) => { state = await S.update((s) => { s.dailyGoal = +e.target.value; }); draw(); };
 
   $("practice").onclick = async () => {

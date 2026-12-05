@@ -58,8 +58,10 @@
       return b;
     }
 
+    const SND = self.DUOOGLE_SOUND;
     function resolve(correct, q, answerLabel) {
       if (correct) correctCount++;
+      if (SND) SND.play(correct ? "correct" : "wrong");
       opts.onAnswer && opts.onAnswer(q.focus, correct);
       if (correct) {
         opts.owl("cheer", E().pick(CHEERS));
@@ -132,9 +134,11 @@
           if (sel.c.en === c.en) {
             [sel.b, b].forEach((x) => { x.classList.remove("is-selected"); x.classList.add("is-right"); x.disabled = true; });
             done++;
+            if (SND && done < q.pairs.length) SND.play("tick");
             if (done === q.pairs.length) resolve(mistakes === 0, q, "all pairs");
           } else {
             mistakes++;
+            if (SND) SND.play("wrong");
             [sel.b, b].forEach((x) => { x.classList.add("is-wrong"); setTimeout(() => x.classList.remove("is-wrong", "is-selected"), 450); });
             opts.owl("think", "Hmm, not that pair. Try again!");
           }
@@ -163,6 +167,7 @@
         </div>`;
       body.append(done);
       confetti(wrap);
+      if (SND) setTimeout(() => SND.play("celebrate"), 650);
       opts.owl("celebrate", perfect ? `Flawless! +${xp} XP. You're a natural! 🎧` : `Great practice! +${xp} XP. Every word counts.`);
       footer({ state: "right", btn: "Done", onClick: () => opts.onExit && opts.onExit() });
       opts.onDone && opts.onDone({ correct: correctCount, total: qs.length, xp });
