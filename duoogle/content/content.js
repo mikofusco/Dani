@@ -145,7 +145,7 @@
     root.append(card);
 
     ui = { card, stats, progress, picker, main, sel, current: query, selection: null, custom: null,
-      owl: (mood, text) => { mascot.set(mood); if (text != null) bubble.innerHTML = text; } };
+      owl: (mood, text, holdMs) => { mascot.set(mood, holdMs); if (text != null) bubble.innerHTML = text; } };
     refreshStats();
     renderPicker();
   }
@@ -209,10 +209,10 @@
     const srcName = f.reversed ? LN : LG.SOURCE_NAMES[f.src] || LG.SOURCE_NAMES[base(f.src)] || "Your search";
     const sentence = LG.tokens(f.en).length >= 4 || LG.tokens(f.word).length >= 4;
     const saved = S.isSaved(state, lang, f.en);
-    ui.owl("idle", f.reversed
+    ui.owl("surprised", f.reversed
       ? `You searched in ${LN}! “${esc(f.word)}” means “${esc(f.en)}”.`
       : sentence ? `Here's your whole search in ${LN}. I picked out some useful words too!`
-      : `“${esc(f.en)}” in ${LN} is “${esc(f.word)}”. Tap 🔊 and say it with me!`);
+      : `“${esc(f.en)}” in ${LN} is “${esc(f.word)}”. Tap 🔊 and say it with me!`, 1400);
 
     const hi = (s, w) => {
       const i = s.toLowerCase().indexOf(w.toLowerCase());
@@ -297,7 +297,7 @@
         b.classList.add(o.correct ? "is-right" : "is-wrong");
         if (!o.correct) [...grid.children][q.options.indexOf(right)].classList.add("is-right");
         L.speak(f.word, state.lang);
-        if (o.correct) ui.owl("cheer", "Yes! That's it! +5 XP 🎉");
+        if (o.correct) { ui.owl("cheer", "Yes! That's it! +5 XP 🎉"); setTimeout(() => ui.owl("celebrate", null, 1400), 950); }
         else ui.owl("sad", `So close! It's “${esc(f.word)}”${f.pron ? `, said “${esc(f.pron)}”` : ""}. You'll get it next time!`);
         state = await S.update((s) => { S.recordAnswer(s, s.lang, f.en, o.correct); if (o.correct) S.completeLesson(s, 5); });
         refreshStats();
@@ -318,7 +318,7 @@
           state = await S.update((s) => S.completeLesson(s, xp));
           refreshStats();
           if (before < state.dailyGoal && state.today.xp >= state.dailyGoal) {
-            setTimeout(() => ui.owl("cheer", `Daily goal reached! 🔥 ${state.streak} day streak!`), 1200);
+            setTimeout(() => ui.owl("celebrate", `Daily goal reached! 🔥 ${state.streak} day streak!`), 1200);
           }
         },
         onExit: async () => { state = await S.load(); refreshStats(); showResult(f); },

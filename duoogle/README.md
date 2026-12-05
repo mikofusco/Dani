@@ -36,8 +36,18 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
 - **Quick check** right under every translation: pick the correct translation, earn 5 XP.
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
   Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
-- **Hoot the owl** (original mascot) introduces translations, gives pronunciation tips, jumps with sparkles on correct answers,
-  frowns and droops on wrong ones, and breathes and blinks while idle.
+- **Hoot the owl** (original mascot) reacts to everything you do:
+
+  | Moment | Expression |
+  |---|---|
+  | Waiting | Neutral, breathing and blinking |
+  | Translating | Thinking: eyes up, head tilted, gentle sway |
+  | New translation revealed | Surprised: wide eyes, open beak, quick pop |
+  | Correct answer | Happy: eyes closed in a smile, jump with sparkles |
+  | Wrong answer | Disappointed: worried brows, small frown, head lowered, sweat drop |
+  | Lesson complete / XP / daily goal | Celebrating: wings raised, two hops, sparkles |
+
+  ![Hoot's expressions](screenshots/hoot-expressions.png)
 
 ### Progress
 - Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).

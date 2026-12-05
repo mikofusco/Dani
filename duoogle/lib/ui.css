@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .dg-body { padding: 14px 16px 16px; }
 .dg-owl-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
-.dg-owl { flex: none; line-height: 0; padding-top: 6px; }
+.dg-owl { flex: none; line-height: 0; padding-top: 6px; width: 60px; height: 66px; }
 .dg-bubble {
   position: relative; background: var(--bg); border: 2px solid var(--line); border-radius: 14px;
   padding: 8px 12px; font-size: 14px; line-height: 1.35; margin-bottom: 14px;
@@ -182,8 +182,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 85% 95%, 50% 100%, 15% 95%, 0 60%);
   opacity: 0; animation: mascot-drop 1.2s ease-in .15s both; }
 
-/* Thinking: curious head tilt. */
-.mascot-think .mascot-body { animation: mascot-tilt .5s ease-out both; }
+/* Surprised: quick pop when a new word is revealed. */
+.mascot-surprised .mascot-body { animation: mascot-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+
+/* Celebrating: wings up, two happy hops (lesson complete / XP earned). */
+.mascot-celebrate .mascot-body { animation: mascot-hop .55s ease-in-out 2; }
+.mascot-celebrate .mascot-shadow { animation: mascot-shadow-jump .55s ease-in-out 2; }
+
+/* Thinking: curious head tilt with a gentle sway while translating. */
+.mascot-think .mascot-body { animation: mascot-tilt .5s ease-out both, mascot-sway 1.6s ease-in-out .5s infinite; }
 
 @keyframes mascot-breathe { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97) translateY(1px); } }
 @keyframes mascot-blink { 0%,91%,100% { transform: scaleY(0); } 94%,96% { transform: scaleY(1); } }
@@ -210,3 +217,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @keyframes mascot-drop { 0% { opacity: 0; transform: translateY(-10%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(70%); } }
 @keyframes mascot-tilt { 0% { transform: none; } 100% { transform: rotate(8deg); } }
+@keyframes mascot-sway { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(3deg); } }
+@keyframes mascot-pop { 0% { transform: scale(1); } 45% { transform: scale(1.14) translateY(-4%); } 100% { transform: scale(1); } }
+@keyframes mascot-hop { 0%,100% { transform: translateY(0) scale(1,1); } 20% { transform: scale(1.06,.92); } 55% { transform: translateY(-30%) scale(.96,1.05); } }

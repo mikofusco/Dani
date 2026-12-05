@@ -24,7 +24,7 @@
     const pct = state.today.xp / state.dailyGoal;
     $("lang").value = lang;
     $("goal").value = String(state.dailyGoal);
-    if (headDuo.mood !== (pct >= 1 ? "cheer" : "idle")) headDuo.set(pct >= 1 ? "cheer" : "idle");
+    if (headDuo.mood !== (pct >= 1 ? "celebrate" : "idle")) headDuo.set(pct >= 1 ? "celebrate" : "idle");
     $("greet").textContent = pct >= 1 ? `Goal smashed! ${M.NAME} is proud of you.`
       : state.today.xp > 0 ? `${M.NAME} says: keep it going!`
       : `${M.NAME} says: ¡Hola! Ready for a quick lesson?`;
