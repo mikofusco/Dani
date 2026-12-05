@@ -28,9 +28,14 @@ Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 - **Full sentences** are translated as a whole, plus a list of the most useful individual words in them.
 - **Highlight any text** on the results page and click **🎧 Translate**.
 - If you search something already in the language you're learning (e.g. *mariposa*), it shows the English meaning.
+- **Understands how people search:** *define serendipity*, *what does ubiquitous mean*, *serendipity meaning*,
+  *how do you say cat in French*, *translate hello to German*, *butterfly in Japanese* and *Spanish word for library*
+  all pick out the word you mean, and use the language you name for that search.
+  Search operators like `site:` or `-word` are ignored.
+- Words that are the same in both languages (like *pizza*) are labeled as such.
 - Change the language right on the card or in the popup.
 
-Translations come from Google Translate's public web endpoint, with MyMemory as a backup. No API key or account needed.
+Translations come from Google Translate's public web endpoint, with MyMemory and then Chrome's built-in on-device translator as backups. No API key or account needed.
 
 ### Practice
 - **Quick check** right under every translation: pick the correct translation, earn 5 XP.
@@ -50,6 +55,11 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
   | Lesson complete / XP / daily goal | Excited: wings straight up | Double hop, fast flaps, big sparkle burst |
 
   ![Sprout's expressions](screenshots/sprout-expressions.png)
+
+### Sounds
+Original sound effects, generated in the browser (no audio files): a bright rising chime for correct answers,
+a soft low "bonk" for wrong ones, a tick for each matched pair and a short fanfare when you finish a lesson or hit your daily goal.
+Turn them off with the 🔔 button on the card or in the popup.
 
 ### Progress
 - Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
