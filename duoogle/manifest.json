@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Duoogle",
-  "version": "2.2.0",
-  "description": "Translate anything you search on Google and practice it with quick, playful lessons.",
+  "version": "2.3.0",
+  "description": "Translate anything you search on Google or highlight in Google Docs, and practice it with quick, playful lessons.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -41,6 +41,7 @@
         "lib/sound.js",
         "lib/lesson-ui.js",
         "lib/quiz.js",
+        "lib/translator.js",
         "content/content.js"
       ],
       "run_at": "document_idle",
@@ -48,6 +49,24 @@
         "https://www.google.*/search*",
         "https://google.*/search*"
       ]
+    },
+    {
+      "matches": [
+        "https://docs.google.com/document/*"
+      ],
+      "js": [
+        "data/vocab.js",
+        "lib/language.js",
+        "lib/mascot.js",
+        "lib/store.js",
+        "lib/engine.js",
+        "lib/sound.js",
+        "lib/lesson-ui.js",
+        "lib/quiz.js",
+        "lib/translator.js",
+        "content/docs.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [

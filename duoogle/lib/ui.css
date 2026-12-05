@@ -246,3 +246,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes wing-rest-r { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
 @keyframes flap-l { 0%,100% { transform: rotate(0); } 50% { transform: rotate(22deg); } }
 @keyframes flap-r { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+
+/* ---------- Google Docs pop-up ---------- */
+.dgd-card { position: fixed; width: 340px; max-width: calc(100vw - 16px); margin: 0; box-shadow: 0 8px 28px rgba(0,0,0,.18);
+  border-radius: 18px; animation: dgd-in .16s ease-out; }
+.dgd-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px 12px; }
+.dgd-owl { flex: none; width: 46px; height: 50px; line-height: 0; }
+.dgd-bubble { flex: 1; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.dgd-head .dg-lang-select { max-width: 112px; font-size: 12px; }
+.dgd-body { padding: 4px 16px 14px; }
+.dgd-original { font-size: 14px; color: var(--muted); word-break: break-word; max-height: 4.2em; overflow: hidden; }
+.dgd-word { font-size: 24px; font-weight: 900; line-height: 1.2; margin: 2px 0 2px; word-break: break-word; }
+.dgd-example { margin-top: 10px; font-size: 13px; }
+.dgd-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.dgd-act { border: 2px solid var(--line); border-bottom-width: 4px; background: var(--bg); border-radius: 12px; padding: 6px 2px;
+  font-size: 16px; display: grid; justify-items: center; gap: 1px; }
+.dgd-act span { font-size: 11px; font-weight: 800; color: var(--muted); }
+.dgd-act:hover { border-color: #84D8FF; }
+.dgd-act:active { transform: translateY(2px); border-bottom-width: 2px; }
+.dgd-act.is-on { color: #CE8A00; } .dgd-act.is-on span { color: #CE8A00; }
+.dgd-more { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; max-height: 220px; overflow: auto; }
+.dgd-meaning { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
+.dgd-ex { font-size: 13px; margin: 6px 0; } .dgd-ex .en { color: var(--muted); font-size: 12px; }
+.dgd-msg { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.dgd-lesson .dg-q { min-height: 120px; }
+.dgd-lesson .dg-q-title { font-size: 16px; }
+.dgd-lesson .dg-option { font-size: 14px; padding: 8px 10px; }
+.dgd-lesson .dg-foot { margin: 12px -16px -14px; }
+.dgd-chip { position: fixed; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 14px; padding: 4px 12px 4px 6px;
+  background: var(--green); color: #fff; font-weight: 800; font-size: 13px; box-shadow: 0 3px 0 var(--green-dark), 0 4px 14px rgba(0,0,0,.15);
+  animation: dgd-in .14s ease-out; }
+.dgd-chip:hover { filter: brightness(1.05); }
+.dgd-chip svg { background: #fff; border-radius: 50%; }
+@keyframes dgd-in { from { transform: translateY(6px) scale(.97); } to { transform: none; } }

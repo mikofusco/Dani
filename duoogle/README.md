@@ -37,6 +37,26 @@ Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 
 Translations come from Google Translate's public web endpoint, with MyMemory and then Chrome's built-in on-device translator as backups. No API key or account needed.
 
+### Google Docs: highlight to translate
+Open any Google Doc (new or existing) and highlight a word, phrase or sentence. A compact Duoogle card appears in the
+margin beside the page, so it doesn't cover your text, with Sprout looking curious:
+
+- **The original text and its translation**, a pronunciation guide and an example sentence.
+- **🔊 Listen**, **☆ Save** (Sprout cheers), **🎯 Practice** (a quick quiz; Sprout celebrates when you finish) and **➕ More** (other meanings and extra examples).
+- Your highlight stays in place, typing and editing work as normal, and clicking anywhere else or pressing Esc closes the card.
+- Language, saved words, XP and streaks are shared with the Google Search card and the popup.
+
+![Docs card](screenshots/docs-card.png)
+
+**How it reads your highlight.** Google Docs draws documents on a canvas, so highlighted text usually isn't
+available to extensions directly. Duoogle tries, in order:
+1. Text present in the page: older Docs layouts and Docs' accessibility mode. This translates automatically.
+2. Docs' hidden text-input area, if it holds the selection. This also translates automatically.
+3. Otherwise a small **Translate** button appears beside your highlight. Clicking it asks Docs to copy the
+   selection (exactly like pressing Ctrl+C) and translates it. Your clipboard will then contain that text.
+
+Pressing **Ctrl+C / ⌘C** on any highlight also translates it.
+
 ### Practice
 - **Quick check** right under every translation: pick the correct translation, earn 5 XP.
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
