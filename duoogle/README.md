@@ -37,7 +37,7 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
   Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
 - **Sprout the owl**, Duoogle's original mascot, reacts to everything you do. He's an egg-shaped green owl
-  wearing blue headphones, with big round eyes, rosy cheeks, small wings and three-toed orange feet.
+  wearing black headphones, with big round eyes, small wings and three-toed orange feet.
   He's drawn as a vector graphic, so he stays sharp at any size.
 
   | Moment | Expression | Animation |
@@ -45,7 +45,7 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
   | Waiting | Neutral | Breathing, blinking, headphones bob, wings rest |
   | Translating | Curious: one eyelid lowered, looking up | Head tilt, headphones tilt as he listens |
   | Translation revealed | Surprised: wide eyes, open beak | Quick pop, headphones jump up |
-  | Correct answer | Happy: smiling eyes, rosy cheeks | Jump, wing flaps, headphones bounce, sparkles |
+  | Correct answer | Happy: smiling eyes, open beak | Jump, wing flaps, headphones bounce, sparkles |
   | Wrong answer | Disappointed: droopy eyelids, small frown | Head lowers, headphones slip, sweat drop |
   | Lesson complete / XP / daily goal | Excited: wings straight up | Double hop, fast flaps, big sparkle burst |
 

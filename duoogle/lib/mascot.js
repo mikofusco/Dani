@@ -3,8 +3,8 @@
 (function () {
   const NAME = "Sprout";
   const C = {
-    body: "#58CC02", dark: "#46A302", belly: "#E3FCB8", band: "#1CB0F6", cup: "#1480C4",
-    eye: "#FFFFFF", pupil: "#1F2A37", beak: "#FF9600", mouth: "#C2410C", cheek: "#FF8FA3", feet: "#FF9600",
+    body: "#58CC02", dark: "#46A302", belly: "#E3FCB8", band: "#2B2B2B", cup: "#111111", pad: "#4A4A4A",
+    eye: "#FFFFFF", pupil: "#1F2A37", beak: "#FF9600", mouth: "#C2410C", feet: "#FF9600",
   };
   const EYES = { l: 46, r: 74, y: 50 };
   let uid = 0;
@@ -31,8 +31,8 @@
       <path d="M21 52 C19 4 101 4 99 52" stroke="${C.band}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
       <rect x="11" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
       <rect x="94" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
-      <rect x="15" y="45" width="7" height="15" rx="3.5" fill="${C.band}"/>
-      <rect x="98" y="45" width="7" height="15" rx="3.5" fill="${C.band}"/>
+      <rect x="15" y="45" width="7" height="15" rx="3.5" fill="${C.pad}"/>
+      <rect x="98" y="45" width="7" height="15" rx="3.5" fill="${C.pad}"/>
     </g></g>`;
   }
 
@@ -60,8 +60,7 @@
     const openBeak = (h) => `<path d="M54 62 Q60 58 66 62 Q60 65 54 62 Z" fill="${C.beak}"/>
       <ellipse cx="60" cy="${66 + h / 2}" rx="5" ry="${h}" fill="${C.mouth}"/>
       <path d="M55 64 Q60 61 65 64" stroke="${C.beak}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    const cheeks = (o = 0.55) => `<ellipse cx="31" cy="65" rx="5.5" ry="3.2" fill="${C.cheek}" opacity="${o}"/>
-      <ellipse cx="89" cy="65" rx="5.5" ry="3.2" fill="${C.cheek}" opacity="${o}"/>`;
+    const cheeks = () => "";
 
     switch (mood) {
       case "cheer":
