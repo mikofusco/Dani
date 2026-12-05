@@ -330,7 +330,7 @@
   let fab;
   function setupSelection() {
     fab = document.createElement("button");
-    fab.textContent = "🦉 Translate";
+    fab.textContent = "🌱 Translate";
     fab.style.cssText = "position:absolute;display:none;z-index:2147483001;border:0;border-radius:12px;padding:6px 12px;" +
       "background:#58CC02;color:#fff;font:800 13px Nunito,Arial,sans-serif;box-shadow:0 3px 0 #46A302;cursor:pointer";
     document.body.append(fab);

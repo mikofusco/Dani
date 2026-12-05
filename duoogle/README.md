@@ -26,7 +26,7 @@ Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 - It also shows other meanings, the part of speech (noun, verb…) and a short example sentence in both languages.
 - **Pick part of your search:** tap one word to translate just that word, or tap two words to translate the phrase between them.
 - **Full sentences** are translated as a whole, plus a list of the most useful individual words in them.
-- **Highlight any text** on the results page and click **🦉 Translate**.
+- **Highlight any text** on the results page and click **🌱 Translate**.
 - If you search something already in the language you're learning (e.g. *mariposa*), it shows the English meaning.
 - Change the language right on the card or in the popup.
 
@@ -36,18 +36,20 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
 - **Quick check** right under every translation: pick the correct translation, earn 5 XP.
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
   Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
-- **Hoot the owl** (original mascot) reacts to everything you do:
+- **Sprout the owl**, Duoogle's original mascot, reacts to everything you do. He's an egg-shaped green owl
+  with a leaf growing from his head, big round eyes, rosy cheeks, small wings and three-toed orange feet.
+  He's drawn as a vector graphic, so he stays sharp at any size.
 
-  | Moment | Expression |
-  |---|---|
-  | Waiting | Neutral, breathing and blinking |
-  | Translating | Thinking: eyes up, head tilted, gentle sway |
-  | New translation revealed | Surprised: wide eyes, open beak, quick pop |
-  | Correct answer | Happy: eyes closed in a smile, jump with sparkles |
-  | Wrong answer | Disappointed: worried brows, small frown, head lowered, sweat drop |
-  | Lesson complete / XP / daily goal | Celebrating: wings raised, two hops, sparkles |
+  | Moment | Expression | Animation |
+  |---|---|---|
+  | Waiting | Neutral | Breathing, blinking, leaf sways, wings rest |
+  | Translating | Curious: one eyelid lowered, looking up | Head tilt, leaf wiggles |
+  | Translation revealed | Surprised: wide eyes, open beak | Quick pop, leaf boings |
+  | Correct answer | Happy: smiling eyes, rosy cheeks | Jump, wing flaps, sparkles |
+  | Wrong answer | Disappointed: droopy eyelids, small frown | Head lowers, leaf droops, sweat drop |
+  | Lesson complete / XP / daily goal | Excited: wings straight up | Double hop, fast flaps, big sparkle burst |
 
-  ![Hoot's expressions](screenshots/hoot-expressions.png)
+  ![Sprout's expressions](screenshots/sprout-expressions.png)
 
 ### Progress
 - Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
@@ -56,7 +58,7 @@ Translations come from Google Translate's public web endpoint, with MyMemory as 
 
 ## Customizing
 - **Built-in words**: `data/vocab.js` is only an offline fallback; translation works for anything.
-- **Mascot**: Hoot is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
+- **Mascot**: Sprout is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
 - **Font**: Nunito (SIL Open Font License) is bundled in `fonts/`, so it works offline.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 

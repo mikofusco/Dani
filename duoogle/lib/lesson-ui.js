@@ -1,7 +1,7 @@
 // Interactive mini-lesson renderer, shared by the search card and the popup.
 (function () {
   const E = () => self.DUOOGLE_ENGINE;
-  const CHEERS = ["Nice! 🎉", "Hoot hoot! Correct!", "You're on fire! 🔥", "Nailed it!", "Brilliant!", "Wow, look at you go!"];
+  const CHEERS = ["Nice! 🎉", "Woohoo! Correct!", "You're on fire! 🔥", "Nailed it!", "Brilliant!", "Wow, look at you go!"];
   const XP_PER_CORRECT = 5, PERFECT_BONUS = 5;
 
   function el(tag, cls, html) {
@@ -163,7 +163,7 @@
         </div>`;
       body.append(done);
       confetti(wrap);
-      opts.owl("celebrate", perfect ? `Flawless! +${xp} XP. You're a natural! 🦉` : `Great practice! +${xp} XP. Every word counts.`);
+      opts.owl("celebrate", perfect ? `Flawless! +${xp} XP. You're a natural! 🌱` : `Great practice! +${xp} XP. Every word counts.`);
       footer({ state: "right", btn: "Done", onClick: () => opts.onExit && opts.onExit() });
       opts.onDone && opts.onDone({ correct: correctCount, total: qs.length, xp });
     }

@@ -220,3 +220,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes mascot-sway { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(3deg); } }
 @keyframes mascot-pop { 0% { transform: scale(1); } 45% { transform: scale(1.14) translateY(-4%); } 100% { transform: scale(1); } }
 @keyframes mascot-hop { 0%,100% { transform: translateY(0) scale(1,1); } 20% { transform: scale(1.06,.92); } 55% { transform: translateY(-30%) scale(.96,1.05); } }
+
+/* Sprout's wings and leaf move on their own. */
+.mascot-wing, .mascot-sprout { transform-box: fill-box; }
+.mascot-wing-l { transform-origin: 85% 10%; }
+.mascot-wing-r { transform-origin: 15% 10%; }
+.mascot-sprout { transform-origin: 10% 100%; }
+.mascot-idle .mascot-sprout { animation: sprout-sway 3.2s ease-in-out infinite; }
+.mascot-idle .mascot-wing-l { animation: wing-rest-l 3.2s ease-in-out infinite; }
+.mascot-idle .mascot-wing-r { animation: wing-rest-r 3.2s ease-in-out infinite; }
+.mascot-think .mascot-sprout { animation: sprout-wiggle 1.2s ease-in-out infinite; }
+.mascot-surprised .mascot-sprout { animation: sprout-boing .6s cubic-bezier(.3,1.6,.5,1) both; }
+.mascot-cheer .mascot-wing-l { animation: flap-l .2s ease-in-out 4; }
+.mascot-cheer .mascot-wing-r { animation: flap-r .2s ease-in-out 4; }
+.mascot-celebrate .mascot-wing-l { animation: flap-l .22s ease-in-out 6; }
+.mascot-celebrate .mascot-wing-r { animation: flap-r .22s ease-in-out 6; }
+.mascot-cheer .mascot-sprout, .mascot-celebrate .mascot-sprout { animation: sprout-boing .5s ease-out 2; }
+.mascot-sad .mascot-sprout { animation: sprout-droop .6s ease-out both; }
+@keyframes sprout-sway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
+@keyframes sprout-wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(10deg); } 75% { transform: rotate(-6deg); } }
+@keyframes sprout-boing { 0% { transform: scale(1); } 40% { transform: scale(1.25, .8); } 70% { transform: scale(.9, 1.2) rotate(-6deg); } 100% { transform: scale(1); } }
+@keyframes sprout-droop { 0% { transform: rotate(-40deg); } 100% { transform: rotate(0); } }
+@keyframes wing-rest-l { 0%,100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+@keyframes wing-rest-r { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+@keyframes flap-l { 0%,100% { transform: rotate(0); } 50% { transform: rotate(22deg); } }
+@keyframes flap-r { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
