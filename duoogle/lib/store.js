@@ -10,7 +10,8 @@
     today: { day: null, xp: 0, correct: 0, answered: 0, lessons: 0 },
     learned: {},      // { es: ["apple", ...] }  words answered correctly at least once
     stats: {},        // { "es:apple": { c: 2, w: 1 } }
-    saved: [],        // [{ en, lang, word, article, pron, example, exampleEn, at }]
+    saved: [],        // [{ en, lang, word, pron, example, exampleEn, at }]
+    history: [],      // recent translations: [{ en, lang, word, pron, at }]
     totalCorrect: 0,
     totalAnswered: 0,
     cardMinimized: false,
@@ -86,5 +87,11 @@
     return true;
   }
 
-  self.DUOOGLE_STORE = { load, save, update, level, recordAnswer, completeLesson, isSaved, toggleSaved, dayStr };
+  function addHistory(state, item) {
+    state.history = state.history.filter((h) => !(h.lang === item.lang && h.en.toLowerCase() === item.en.toLowerCase()));
+    state.history.unshift({ en: item.en, lang: item.lang, word: item.word, pron: item.pron || "", at: Date.now() });
+    state.history.length = Math.min(state.history.length, 60);
+  }
+
+  self.DUOOGLE_STORE = { addHistory, load, save, update, level, recordAnswer, completeLesson, isSaved, toggleSaved, dayStr };
 })();

@@ -1,5 +1,5 @@
 (async function () {
-  const S = DUOOGLE_STORE, E = DUOOGLE_ENGINE, L = DUOOGLE_LESSON, M = DUOOGLE_MASCOT;
+  const Q = DUOOGLE_QUIZ, S = DUOOGLE_STORE, E = DUOOGLE_ENGINE, L = DUOOGLE_LESSON, M = DUOOGLE_MASCOT;
   const $ = (id) => document.getElementById(id);
   let state = await S.load();
 
@@ -57,14 +57,29 @@
   $("lang").onchange = async (e) => { state = await S.update((s) => { s.lang = e.target.value; }); draw(); };
   $("goal").onchange = async (e) => { state = await S.update((s) => { s.dailyGoal = +e.target.value; }); draw(); };
 
-  $("practice").onclick = () => {
+  $("practice").onclick = async () => {
     const lang = state.lang;
-    const lesson = E.practiceLesson(lang, S.level(state), state.stats, state.saved);
+    const setOwl = (mood, text) => { lessonDuo.set(mood); $("lessonBubble").innerHTML = text; };
     $("lessonArea").hidden = false;
     $("practice").hidden = true;
-    const setOwl = (mood, text) => { lessonDuo.set(mood); $("lessonBubble").innerHTML = text; };
+    const mine = state.saved.filter((w) => w.lang === lang);
+    const recent = state.history.filter((w) => w.lang === lang);
+    let focus = E.pick(mine.length ? mine : recent.length ? recent : [null]);
+    if (!focus) {
+      const v = E.wordOfTheMoment(lang, S.level(state));
+      if (v) focus = v;
+    }
+    if (!focus) {
+      setOwl("think", "Search something on Google first and I'll turn it into a lesson!");
+      $("lessonRoot").innerHTML = "";
+      setTimeout(() => { $("lessonArea").hidden = true; $("practice").hidden = false; }, 2500);
+      return;
+    }
+    setOwl("think", "Getting your lesson ready…");
+    $("lessonRoot").innerHTML = `<div class="dg-skel"><i></i><i></i><i></i></div>`;
+    const pool = await Q.distractors(focus, lang, S.level(state), [...mine, ...recent]);
     L.run($("lessonRoot"), {
-      lesson, lang, owl: setOwl,
+      lesson: Q.buildLesson(focus, pool, lang), lang, owl: setOwl,
       onAnswer: (c, ok) => S.update((s) => S.recordAnswer(s, lang, c.en, ok)),
       onDone: async ({ xp }) => { state = await S.update((s) => S.completeLesson(s, xp)); },
       onExit: async () => { state = await S.load(); $("lessonArea").hidden = true; $("practice").hidden = false; draw(); },

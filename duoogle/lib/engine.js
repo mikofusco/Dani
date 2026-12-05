@@ -1,13 +1,7 @@
 // Word lookup, explanations and lesson generation.
 (function () {
   const VOCAB = self.DUOOGLE_VOCAB;
-  const LANGS = {
-    es: { name: "Spanish", flag: "🇪🇸", tts: "es-ES" },
-    fr: { name: "French", flag: "🇫🇷", tts: "fr-FR" },
-    de: { name: "German", flag: "🇩🇪", tts: "de-DE" },
-    it: { name: "Italian", flag: "🇮🇹", tts: "it-IT" },
-    pt: { name: "Portuguese", flag: "🇧🇷", tts: "pt-BR" },
-  };
+  const LANGS = self.DUOOGLE_LANG.LANGS;
   const byEn = new Map(VOCAB.entries.map((e) => [e.en, e]));
 
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -16,6 +10,7 @@
 
   // Turn a vocab entry into a "card" for one language.
   function card(entry, lang) {
+    if (!entry.t[lang]) return null;
     const [word, article, pron, example] = entry.t[lang];
     return { en: entry.en, cat: entry.cat, level: entry.level, word, article, pron, example, exampleEn: entry.exampleEn, lang };
   }

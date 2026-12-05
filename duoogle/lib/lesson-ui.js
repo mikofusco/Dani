@@ -63,7 +63,7 @@
       opts.onAnswer && opts.onAnswer(q.focus, correct);
       if (correct) {
         opts.owl("cheer", E().pick(CHEERS));
-        speak(q.type === "fill" ? q.focus.example : q.focus.word, lang);
+        speak(q.type === "fill" && q.focus.example ? q.focus.example : q.focus.word, lang);
       } else {
         opts.owl("sad", `Almost! Tip: it sounds like “${q.focus.pron || q.focus.word}”.`);
       }
@@ -76,7 +76,15 @@
     }
 
     function choiceQ(q) {
-      body.append(el("div", "dg-q-title", esc(q.prompt)));
+      const title = el("div", "dg-q-title", esc(q.prompt));
+      if (q.audio) {
+        const sp = el("button", "dg-speak dg-speak-sm", "🔊");
+        sp.title = "Listen";
+        sp.onclick = () => speak(q.audio, lang);
+        title.prepend(sp);
+        setTimeout(() => speak(q.audio, lang), 150);
+      }
+      body.append(title);
       if (q.type === "fill") {
         const s = el("div", "dg-sentence", `${esc(q.parts.before)}<span class="dg-blank">&nbsp;</span>${esc(q.parts.after)}`);
         body.append(s, el("div", "dg-hint", `“${esc(q.hint)}”`));
@@ -97,7 +105,7 @@
           b.classList.add("is-selected");
           chosen = { btn: b, opt };
           check.disabled = false;
-          speak(opt.label, lang);
+          if (q.type !== "reverse") speak(opt.label, lang);
           if (q.type === "fill") body.querySelector(".dg-blank").textContent = opt.label;
         };
         grid.append(b);
@@ -166,7 +174,9 @@
       if (i >= qs.length) return finish();
       const q = qs[i];
       if (q.type === "match") matchQ(q); else choiceQ(q);
-      opts.owl("happy", i === 0 ? "Quick lesson, about 20 seconds. You've got this!" : q.type === "match" ? "Last one, match them up!" : "Pick the word that fits.");
+      opts.owl("happy", i === 0 ? "Quick lesson, about 20 seconds. You've got this!"
+        : q.type === "match" ? "Last one, match them up!"
+        : q.type === "reverse" ? "Listen closely. What does it mean?" : "Pick the word that fits.");
     }
     next();
   }

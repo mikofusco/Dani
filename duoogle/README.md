@@ -11,35 +11,44 @@ Student project: a fictional Google × Duolingo collaboration, not affiliated wi
 2. In Chrome, go to `chrome://extensions`.
 3. Turn on **Developer mode** (top-right).
 4. Click **Load unpacked** and choose the `duoogle` folder.
-5. Search anything on Google, for example *apple pie recipe* or *weather in Paris*.
+5. Search anything on Google, for example *good morning*, *photosynthesis* or *how to fix a leaking faucet*.
 
 Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 
 ## Features
 
-| Feature | Where it lives |
-|---|---|
-| **Smart search card**: translation, pronunciation guide, listen button, example sentence, grammar note, related vocabulary | `content/content.js` |
-| **Mini lessons (~20 s)**: multiple choice, fill in the blank, matching pairs | `lib/lesson-ui.js`, `lib/engine.js` |
-| **Hoot the owl** (original character): introduces words, gives hints, jumps with sparkles on correct answers, frowns and droops on wrong ones, breathes and blinks while idle | `lib/mascot.js`, `lib/ui.css` |
-| **Daily progress**: XP goal ring, streak, words learned, accuracy | `lib/store.js`, `popup/` |
-| **Personalized**: 5 languages, difficulty that adapts to your level, saved word list, practice of missed words | `lib/store.js`, `lib/engine.js` |
+### Translate anything you search
+- Works with **any** word, phrase or full sentence typed into Google, in 18 languages:
+  Spanish, French, German, Italian, Portuguese, Japanese, Korean, Chinese, Russian, Arabic, Hindi,
+  Dutch, Swedish, Turkish, Polish, Greek, Hebrew and Vietnamese.
+- The card shows the original text, the translation, a pronunciation guide and a 🔊 button that reads it aloud.
+  Latin-alphabet languages get a "sounds like" respelling; Japanese, Chinese and others get the romanized spelling.
+- It also shows other meanings, the part of speech (noun, verb…) and a short example sentence in both languages.
+- **Pick part of your search:** tap one word to translate just that word, or tap two words to translate the phrase between them.
+- **Full sentences** are translated as a whole, plus a list of the most useful individual words in them.
+- **Highlight any text** on the results page and click **🦉 Translate**.
+- If you search something already in the language you're learning (e.g. *mariposa*), it shows the English meaning.
+- Change the language right on the card or in the popup.
 
-### How it picks a word
-1. It looks for words from the built-in vocabulary in your search (about 50 words in Spanish, French, German, Italian and Portuguese, plus synonyms like *laptop → computer*). Searching a foreign word such as *manzana* also works.
-2. Otherwise, it translates short searches (3 words or fewer) with the free MyMemory API. No key is needed.
-3. Otherwise, it shows a "word of the moment" at your level.
+Translations come from Google Translate's public web endpoint, with MyMemory as a backup. No API key or account needed.
 
-### Adaptive difficulty
-- Your level (1–3) goes up as you learn more words: 8 words for level 2, 20 for level 3.
-- At higher levels, wrong answer choices come from the same topic, so they're harder to tell apart.
-- Lessons favor words you've gotten wrong before.
+### Practice
+- **Quick check** right under every translation: pick the correct translation, earn 5 XP.
+- **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
+  Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
+- **Hoot the owl** (original mascot) introduces translations, gives pronunciation tips, jumps with sparkles on correct answers,
+  frowns and droops on wrong ones, and breathes and blinks while idle.
+
+### Progress
+- Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
+- Save any translation to your word list (☆ Save) and practice saved or recent words from the popup.
+- Difficulty adapts as you learn more: wrong answer choices become the same kind of word as the answer.
 
 ## Customizing
-- **Add words**: add entries to `data/vocab.js`.
+- **Built-in words**: `data/vocab.js` is only an offline fallback; translation works for anything.
 - **Mascot**: Hoot is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
 - **Font**: Nunito (SIL Open Font License) is bundled in `fonts/`, so it works offline.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 
 ## Privacy
-Progress is stored locally in Chrome (`chrome.storage.local`). The only network request is the MyMemory translation fallback for words not in the built-in list.
+Progress is stored locally in Chrome (`chrome.storage.local`). Search text you translate is sent to Google Translate (or MyMemory as a backup). Nothing else leaves your browser.
