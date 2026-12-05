@@ -6,7 +6,16 @@
 
   const getQuery = () => new URLSearchParams(location.search).get("q") || "";
 
+  function registerFont() {
+    if (document.getElementById("duoogle-font")) return;
+    const st = document.createElement("style");
+    st.id = "duoogle-font";
+    st.textContent = `@font-face { font-family: "Nunito"; src: url("${chrome.runtime.getURL("fonts/nunito.woff2")}") format("woff2"); font-weight: 200 1000; font-display: swap; }`;
+    document.head.append(st);
+  }
+
   function mount() {
+    registerFont();
     if (host && document.contains(host)) return;
     host = document.createElement("div");
     host.id = "duoogle-host";
@@ -71,7 +80,7 @@
 
     // Header
     const head = el("div", "dg-head", `
-      <div class="dg-logo">${M.svg("happy", 26)}<span>${LOGO}</span></div>
+      <div class="dg-logo">${M.img(26)}<span>${LOGO}</span></div>
       <span class="dg-pill">${LN.flag} Learning ${LN.name}</span>
       <div class="dg-spacer"></div>
       <div class="dg-mini-ring" title="Daily XP goal">${ring(state)}<span>${state.today.xp}/${state.dailyGoal} XP</span></div>
@@ -87,9 +96,11 @@
     const body = el("div", "dg-body");
     const owlRow = el("div", "dg-owl-row");
     const owl = el("div", "dg-owl");
+    const duo = M.create(60);
+    owl.append(duo.el);
     const bubble = el("div", "dg-bubble");
     owlRow.append(owl, bubble);
-    const setOwl = (mood, text) => { owl.innerHTML = M.svg(mood, 56); bubble.innerHTML = text; };
+    const setOwl = (mood, text) => { duo.set(mood); bubble.innerHTML = text; };
     const main = el("div");
     body.append(owlRow, main);
 

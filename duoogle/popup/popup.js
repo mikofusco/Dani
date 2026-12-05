@@ -7,6 +7,10 @@
     .map(([c, col]) => `<span style="color:${col}">${c}</span>`).join("");
   for (const [code, l] of Object.entries(E.LANGS)) $("lang").add(new Option(`${l.flag} ${l.name}`, code));
 
+  const headDuo = M.create(56), lessonDuo = M.create(48);
+  $("owl").append(headDuo.el);
+  $("lessonOwl").append(lessonDuo.el);
+
   function ringSvg(pct) {
     const r = 26, c = 2 * Math.PI * r;
     return `<svg width="64" height="64" viewBox="0 0 64 64" style="transform:rotate(-90deg)">
@@ -20,7 +24,7 @@
     const pct = state.today.xp / state.dailyGoal;
     $("lang").value = lang;
     $("goal").value = String(state.dailyGoal);
-    $("owl").innerHTML = M.svg(pct >= 1 ? "cheer" : "happy", 56);
+    if (headDuo.mood !== (pct >= 1 ? "cheer" : "idle")) headDuo.set(pct >= 1 ? "cheer" : "idle");
     $("greet").textContent = pct >= 1 ? `Goal smashed! ${M.NAME} is proud of you.`
       : state.today.xp > 0 ? `${M.NAME} says: keep it going!`
       : `${M.NAME} says: ¡Hola! Ready for a quick lesson?`;
@@ -58,7 +62,7 @@
     const lesson = E.practiceLesson(lang, S.level(state), state.stats, state.saved);
     $("lessonArea").hidden = false;
     $("practice").hidden = true;
-    const setOwl = (mood, text) => { $("lessonOwl").innerHTML = M.svg(mood, 44); $("lessonBubble").innerHTML = text; };
+    const setOwl = (mood, text) => { lessonDuo.set(mood); $("lessonBubble").innerHTML = text; };
     L.run($("lessonRoot"), {
       lesson, lang, owl: setOwl,
       onAnswer: (c, ok) => S.update((s) => S.recordAnswer(s, lang, c.en, ok)),

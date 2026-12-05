@@ -21,7 +21,7 @@ Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 |---|---|
 | **Smart search card**: translation, pronunciation guide, listen button, example sentence, grammar note, related vocabulary | `content/content.js` |
 | **Mini lessons (~20 s)**: multiple choice, fill in the blank, matching pairs | `lib/lesson-ui.js`, `lib/engine.js` |
-| **Hoot the owl**: introduces words, gives hints, celebrates correct answers | `lib/mascot.js` |
+| **Hoot the owl** (original character): introduces words, gives hints, jumps with sparkles on correct answers, frowns and droops on wrong ones, breathes and blinks while idle | `lib/mascot.js`, `lib/ui.css` |
 | **Daily progress**: XP goal ring, streak, words learned, accuracy | `lib/store.js`, `popup/` |
 | **Personalized**: 5 languages, difficulty that adapts to your level, saved word list, practice of missed words | `lib/store.js`, `lib/engine.js` |
 
@@ -37,7 +37,8 @@ Pin the extension (puzzle-piece icon → pin) to open the progress popup.
 
 ## Customizing
 - **Add words**: add entries to `data/vocab.js`.
-- **Mascot**: Hoot is an original owl drawn in SVG in `lib/mascot.js`. Change `NAME` or the artwork there.
+- **Mascot**: Hoot is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
+- **Font**: Nunito (SIL Open Font License) is bundled in `fonts/`, so it works offline.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 
 ## Privacy

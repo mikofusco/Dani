@@ -31,6 +31,6 @@
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["lib/ui.css"], "matches": ["https://*/*"] }
+    { "resources": ["lib/ui.css", "fonts/nunito.woff2"], "matches": ["https://*/*"] }
   ]
 }

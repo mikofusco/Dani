@@ -1,8 +1,9 @@
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 body { margin: 0; width: 360px; background: #fff; }
 .dg-root { padding: 16px; }
 .p-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .p-owl { line-height: 0; }
-.p-title { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+.p-title { font-size: 22px; font-weight: 900; letter-spacing: -.3px; }
 .p-sub { color: var(--muted); font-size: 13px; }
 .p-goal { display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; }
 .p-ring { line-height: 0; }
