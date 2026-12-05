@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Duoogle</title>
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="dg-root" id="app">
+    <header class="p-head">
+      <div class="p-owl" id="owl"></div>
+      <div>
+        <div class="p-title" id="logo"></div>
+        <div class="p-sub" id="greet"></div>
+      </div>
+    </header>
+
+    <section class="p-goal">
+      <div class="p-ring" id="ring"></div>
+      <div class="p-goal-text">
+        <b id="goalText"></b>
+        <span id="goalSub"></span>
+      </div>
+    </section>
+
+    <section class="p-stats">
+      <div class="p-stat"><span class="p-emoji">🔥</span><b id="streak">0</b><small>day streak</small></div>
+      <div class="p-stat"><span class="p-emoji">⚡</span><b id="xp">0</b><small>total XP</small></div>
+      <div class="p-stat"><span class="p-emoji">📘</span><b id="learned">0</b><small>words learned</small></div>
+      <div class="p-stat"><span class="p-emoji">🎯</span><b id="acc">–</b><small>accuracy</small></div>
+    </section>
+
+    <div id="lessonArea" class="p-lesson" hidden>
+      <div class="dg-owl-row"><div class="dg-owl" id="lessonOwl"></div><div class="dg-bubble" id="lessonBubble"></div></div>
+      <div id="lessonRoot"></div>
+    </div>
+
+    <button class="dg-btn p-practice" id="practice">Practice now</button>
+
+    <section class="p-settings">
+      <label>I'm learning
+        <select id="lang"></select>
+      </label>
+      <label>Daily goal
+        <select id="goal">
+          <option value="10">Casual · 10 XP</option>
+          <option value="20">Regular · 20 XP</option>
+          <option value="30">Serious · 30 XP</option>
+          <option value="50">Intense · 50 XP</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <div class="dg-section">My saved words <span id="savedCount"></span></div>
+      <ul class="p-saved" id="saved"></ul>
+    </section>
+
+    <footer class="p-foot">Level <b id="level">1</b> · Search anything on Google to learn a word</footer>
+  </div>
+  <script src="../data/vocab.js"></script>
+  <script src="../lib/mascot.js"></script>
+  <script src="../lib/store.js"></script>
+  <script src="../lib/engine.js"></script>
+  <script src="../lib/lesson-ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
