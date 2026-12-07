@@ -1,19 +1,58 @@
 # Duoogle
 
-A Chrome extension concept that turns everyday Google searches into quick language lessons.
+A browser extension concept that turns everyday browsing into quick language lessons:
+Google Search, Google Docs, Google Maps and any other website, on desktop, tablet and phone.
 Student project: a fictional Google × Duolingo collaboration, not affiliated with either company.
 
-![Search card](screenshots/search-card.png)
+![Duoogle on desktop and phone](screenshots/search-panel.png)
 
-## Install (takes 1 minute)
+## Install
 
-1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
-2. In Chrome, go to `chrome://extensions`.
+### Desktop (Chrome, Edge, Brave…)
+1. Download `duoogle.zip` and unzip it (or download this repository and use the `duoogle` folder).
+2. Go to `chrome://extensions` (Edge: `edge://extensions`).
 3. Turn on **Developer mode** (top-right).
 4. Click **Load unpacked** and choose the `duoogle` folder.
-5. Search anything on Google, for example *good morning*, *photosynthesis* or *how to fix a leaking faucet*.
+5. Search anything on Google, for example *good morning* or *beautiful in French*.
 
 Pin the extension (puzzle-piece icon → pin) to open the progress popup.
+
+### Phones and tablets
+Chrome for Android and Safari on iPhone/iPad **don't run extensions**, so Duoogle can't work there.
+The mobile build is for **Firefox for Android**, which does run extensions:
+
+1. Build the packages: `python3 duoogle/tools/build.py` makes `duoogle-firefox.zip`.
+2. Firefox for Android only installs signed add-ons. Sign the zip for free as an *unlisted* add-on at
+   addons.mozilla.org (Developer Hub → Submit a New Add-on → "On your own"). You get back an `.xpi` file.
+3. On the phone: Firefox → Settings → About Firefox → tap the logo 5 times to enable the debug menu →
+   Settings → **Install add-on from file** → choose the `.xpi`.
+4. Firefox asks for website access in its add-on permissions: allow Duoogle on all sites.
+
+To try the mobile design without a phone, use Chrome's **device toolbar** (DevTools → Ctrl+Shift+M / ⌘⇧M →
+pick a phone) and reload the page. Duoogle switches to the floating Sprout button and bottom sheet automatically.
+
+## Works on every screen
+
+| | Desktop | Tablet | Phone |
+|---|---|---|---|
+| Panel | Side panel (left), slides open, **drag the edge to resize**, collapses to a Sprout tab | Narrower overlay panel | Floating Sprout → **preview sheet** (translation, pronunciation, example) → **expanded sheet** (quiz, vocabulary, progress) |
+| Open / close | Sprout tab, highlight text, or **Alt+Shift+D** | Same, with larger touch targets | Tap Sprout; drag the sheet's handle up/down; ✕ minimizes to Sprout and keeps your word on its badge |
+| Remembers | Open/closed and width per site | Same | Preview or minimized |
+| Sideways phone | | | The sheet becomes a side sheet so the page stays visible |
+
+One set of components (`lib/shell.js` for the frame, `lib/learn-view.js` for the content) is used everywhere; only the
+layout changes. Sizes use flexible widths and `clamp()` typography. Panels scroll on their own without scrolling the page,
+and keys typed in Duoogle never trigger the website's shortcuts. Everything works with the keyboard: Tab, Esc to close,
+arrow keys on the resize handle.
+
+### Where it works
+- **Google Search**: the panel opens beside the results and pushes them over (desktop) so nothing is covered. It translates your search, or any words you tap or highlight.
+- **Google Docs**: highlight text for the small pop-up, then **More** opens the full panel on the left. On phones, a Sprout button below your selection opens the bottom sheet. Duoogle **never edits your document**. Copy puts the translation on your clipboard only when you press it.
+- **Google Maps**: a Sprout tab on the right edge opens a dropdown panel that leaves the search box, place panel, zoom and account buttons visible. It lists what Maps shows as text (place name, category, address, description, reviews, directions) to translate with one tap. It also has travel phrases and a travel quiz. On phones the Sprout button sits on the left edge, away from Maps' own buttons. *Street names drawn on the map picture itself are images, so they can't be read.*
+- **Any other website**: select text and a Sprout **Translate** button appears. Nothing is shown before that, and you can switch it off in the popup.
+- **Pages where extensions can't run** (browser settings, extension stores, PDFs in some browsers): use the **Translate anything** box in the toolbar popup.
+
+![Maps panel](screenshots/maps-panel.png)
 
 ## Features
 
@@ -90,7 +129,12 @@ Original sound effects, generated in the browser (no audio files): a bright risi
 a soft low "bonk" for wrong ones, a tick for each matched pair and a short fanfare when you finish a lesson or hit your daily goal.
 Turn them off with the 🔔 button on the card or in the popup.
 
-### Progress
+### Progress, achievements and sync
+- **One learning profile on every device**: language, saved words, recent translations, quiz history, XP, streak,
+  level and achievements sync through your browser account (`chrome.storage.sync`; Chrome's sync between computers,
+  Firefox Sync between Firefox on desktop and Android). Progress from two devices is merged, not overwritten,
+  and a word you delete on one device stays deleted on the others.
+- **11 achievements** (first word, 3- and 7-day streaks, 100/500 XP, try 10 question types, use Duoogle in Search + Docs + Maps…), celebrated by Sprout.
 - Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
 - Save any translation to your word list (☆ Save) and practice saved or recent words from the popup.
 - Difficulty adapts as you learn more: wrong answer choices become the same kind of word as the answer.
@@ -102,4 +146,8 @@ Turn them off with the 🔔 button on the card or in the popup.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 
 ## Privacy
-Progress is stored locally in Chrome (`chrome.storage.local`). Search text you translate is sent to Google Translate (or MyMemory as a backup). Nothing else leaves your browser.
+Progress is stored in your browser and synced by your browser account's own sync (no Duoogle server).
+Text you choose to translate is sent to Google Translate (or MyMemory as a backup). Nothing else leaves your browser.
+
+Because Duoogle offers translation on any website, the browser warns that it can "read and change data on all websites".
+On sites other than Google it does nothing until you select text, never reads password fields, and never changes the page.

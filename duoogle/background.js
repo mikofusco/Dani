@@ -2,6 +2,7 @@
 // 1) Google Translate's public web endpoint: any word, phrase or sentence, any language,
 //    plus alternatives, romanization and example sentences.
 // 2) Fallback: MyMemory free API.
+if (typeof importScripts === "function" && !self.DUOOGLE_SYNC) importScripts("lib/store.js", "lib/sync.js");
 const cache = new Map();
 const GT = "https://translate.googleapis.com/translate_a/single";
 
@@ -64,4 +65,55 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install") chrome.tabs.create({ url: "https://www.google.com/search?q=good+morning" });
+  pullNow();
 });
+
+// ---------- One profile on every device ----------
+// Local changes are pushed to storage.sync (debounced); changes from other devices are merged in.
+const ST = self.DUOOGLE_STORE, SYNC = self.DUOOGLE_SYNC;
+let pushTimer = null, applying = 0;
+async function deviceId() {
+  const d = await chrome.storage.local.get("duoogleDevice");
+  if (d.duoogleDevice) return d.duoogleDevice;
+  const id = Math.random().toString(36).slice(2, 10);
+  await chrome.storage.local.set({ duoogleDevice: id });
+  return id;
+}
+async function writeLocal(state) {
+  applying = Date.now();
+  await chrome.storage.local.set({ [ST.KEY]: state });
+}
+async function pullNow() {
+  try {
+    const remote = await SYNC.pull();
+    if (!remote) return pushSoon();
+    const local = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
+    if (!local) return writeLocal(ST.normalize(remote.state));
+    const merged = SYNC.merge(local, remote.state);
+    if (SYNC.fingerprint(merged) !== SYNC.fingerprint(local)) await writeLocal(merged);
+    if (SYNC.fingerprint(merged) !== SYNC.fingerprint(remote.state)) pushSoon();
+  } catch (e) { console.warn("Duoogle sync pull", e); }
+}
+async function pushNow() {
+  try {
+    const local = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
+    if (!local) return;
+    const remote = await SYNC.pull();
+    const merged = remote ? SYNC.merge(local, remote.state) : ST.normalize(local);
+    if (SYNC.fingerprint(merged) !== SYNC.fingerprint(local)) await writeLocal(merged);
+    if (!remote || SYNC.fingerprint(merged) !== SYNC.fingerprint(remote.state)) await SYNC.push(merged, await deviceId());
+  } catch (e) { console.warn("Duoogle sync push", e); }
+}
+function pushSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 3000); }
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area === "local" && changes[ST.KEY]) {
+    if (Date.now() - applying < 500) return; // our own merge
+    pushSoon();
+  }
+  if (area === "sync" && changes.dgs_meta) {
+    const meta = changes.dgs_meta.newValue;
+    if (meta && meta.device !== (await deviceId())) pullNow();
+  }
+});
+chrome.runtime.onStartup.addListener(pullNow);

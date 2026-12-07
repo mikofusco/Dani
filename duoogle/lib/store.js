@@ -1,4 +1,5 @@
-// Progress & settings, saved in chrome.storage.local.
+// One Duoogle learning profile: progress & settings, saved in chrome.storage.local and mirrored to
+// chrome.storage.sync by the background worker, so every device signed in to the browser shares it.
 (function () {
   const KEY = "duoogle";
   const DEFAULTS = {
@@ -16,7 +17,38 @@
     totalAnswered: 0,
     cardMinimized: false,
     sound: true,
+    quiz: { answered: 0, correct: 0, byType: {} }, // question-card history
+    achievements: {}, // { id: timestamp }
+    sites: {},        // where Duoogle has been used: { search: 1, docs: 1, maps: 1, web: 1 }
+    langsUsed: {},    // { fr: 1, es: 1 }
+    removed: {},      // saved words deleted on some device: { "fr:beautiful": timestamp } (so sync doesn't bring them back)
+    otherSites: true, // show the selection button on other websites
+    updatedAt: 0,
   };
+
+  // Achievements: [id, emoji, title, description, test(state)]
+  const ACHIEVEMENTS = [
+    ["first", "🌱", "First word", "Translate your first word", (s) => s.history.length >= 1],
+    ["saver", "⭐", "Collector", "Save 10 words", (s) => s.saved.length >= 10],
+    ["learn25", "📘", "Bookworm", "Learn 25 words", (s) => Object.values(s.learned).reduce((n, l) => n + l.length, 0) >= 25],
+    ["streak3", "🔥", "On fire", "Reach a 3-day streak", (s) => s.streak >= 3],
+    ["streak7", "🏅", "Week warrior", "Reach a 7-day streak", (s) => s.streak >= 7],
+    ["xp100", "⚡", "Century", "Earn 100 XP", (s) => s.xpTotal >= 100],
+    ["xp500", "💎", "XP hero", "Earn 500 XP", (s) => s.xpTotal >= 500],
+    ["quiz10", "🎯", "Sharp", "Answer 10 quiz questions correctly", (s) => s.quiz.correct >= 10],
+    ["formats", "🧩", "All-rounder", "Try 10 different question types", (s) => Object.keys(s.quiz.byType).length >= 10],
+    ["explorer", "🧭", "Explorer", "Use Duoogle in Search, Docs and Maps", (s) => s.sites.search && s.sites.docs && s.sites.maps],
+    ["polyglot", "🌍", "Polyglot", "Translate into 3 languages", (s) => Object.keys(s.langsUsed).length >= 3],
+  ].map(([id, icon, title, desc, test]) => ({ id, icon, title, desc, test }));
+
+  // Unlocks any new achievements; returns them so the UI can celebrate.
+  function checkAchievements(state) {
+    const fresh = [];
+    for (const a of ACHIEVEMENTS) {
+      if (!state.achievements[a.id] && a.test(state)) { state.achievements[a.id] = Date.now(); fresh.push(a); }
+    }
+    return fresh;
+  }
 
   function dayStr(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -27,6 +59,7 @@
 
   function normalize(s) {
     const state = Object.assign(structuredClone(DEFAULTS), s || {});
+    state.quiz = Object.assign({ answered: 0, correct: 0, byType: {} }, state.quiz);
     const today = dayStr();
     if (state.today.day !== today) state.today = { day: today, xp: 0, correct: 0, answered: 0, lessons: 0 };
     // A streak is broken if no lesson was done today or yesterday.
@@ -39,6 +72,7 @@
     return normalize(data[KEY]);
   }
   async function save(state) {
+    state.updatedAt = Date.now();
     await chrome.storage.local.set({ [KEY]: state });
     return state;
   }
@@ -78,12 +112,22 @@
     state.today.lessons++;
   }
 
+  function recordQuiz(state, type, correct) {
+    state.quiz.answered++;
+    if (correct) state.quiz.correct++;
+    const t = state.quiz.byType[type] || (state.quiz.byType[type] = { c: 0, w: 0 });
+    correct ? t.c++ : t.w++;
+  }
+  const markSite = (state, site) => { state.sites[site] = 1; };
+
   function isSaved(state, lang, en) {
     return state.saved.some((w) => w.lang === lang && w.en === en);
   }
   function toggleSaved(state, item) {
     const i = state.saved.findIndex((w) => w.lang === item.lang && w.en === item.en);
-    if (i >= 0) { state.saved.splice(i, 1); return false; }
+    const k = `${item.lang}:${item.en}`;
+    if (i >= 0) { state.saved.splice(i, 1); state.removed[k] = Date.now(); return false; }
+    delete state.removed[k];
     state.saved.unshift({ ...item, at: Date.now() });
     return true;
   }
@@ -92,7 +136,9 @@
     state.history = state.history.filter((h) => !(h.lang === item.lang && h.en.toLowerCase() === item.en.toLowerCase()));
     state.history.unshift({ en: item.en, lang: item.lang, word: item.word, pron: item.pron || "", at: Date.now() });
     state.history.length = Math.min(state.history.length, 60);
+    state.langsUsed[item.lang] = 1;
   }
 
-  self.DUOOGLE_STORE = { addHistory, load, save, update, level, recordAnswer, completeLesson, isSaved, toggleSaved, dayStr };
+  self.DUOOGLE_STORE = { KEY, DEFAULTS, ACHIEVEMENTS, checkAchievements, addHistory, load, save, update, level, recordAnswer,
+    recordQuiz, markSite, completeLesson, isSaved, toggleSaved, dayStr, normalize };
 })();

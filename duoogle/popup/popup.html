@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Duoogle</title>
   <link rel="stylesheet" href="../lib/ui.css">
   <link rel="stylesheet" href="popup.css">
@@ -15,6 +16,12 @@
         <div class="p-sub" id="greet"></div>
       </div>
     </header>
+
+    <form class="p-translate" id="tform" autocomplete="off">
+      <label for="tinput" class="dg-section">Translate anything</label>
+      <div class="p-trow"><input id="tinput" type="text" placeholder="Type a word or phrase…" maxlength="250" spellcheck="false"><button class="dg-btn" id="tgo">Go</button></div>
+      <div id="tresult" class="p-tresult" aria-live="polite"></div>
+    </form>
 
     <section class="p-goal">
       <div class="p-ring" id="ring"></div>
@@ -55,12 +62,19 @@
       </label>
     </section>
 
+    <label class="p-switch"><input type="checkbox" id="other"> Show Sprout when I select text on other websites</label>
+
+    <section>
+      <div class="dg-section">Achievements <span id="achCount"></span></div>
+      <div class="p-ach" id="ach"></div>
+    </section>
+
     <section>
       <div class="dg-section">My saved words <span id="savedCount"></span></div>
       <ul class="p-saved" id="saved"></ul>
     </section>
 
-    <footer class="p-foot">Level <b id="level">1</b> · Search anything on Google to translate it</footer>
+    <footer class="p-foot">Level <b id="level">1</b> · Synced to every browser signed in to your account<br>Works in Google Search, Docs, Maps and on other websites</footer>
   </div>
   <script src="../data/vocab.js"></script>
   <script src="../lib/language.js"></script>
@@ -70,6 +84,7 @@
   <script src="../lib/sound.js"></script>
   <script src="../lib/lesson-ui.js"></script>
   <script src="../lib/quiz.js"></script>
+  <script src="../lib/translator.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@
         stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, pct))}"/></svg>`;
   }
 
-  function draw() {
+  let draw = function () {
     const lang = state.lang, LN = E.LANGS[lang];
     const pct = state.today.xp / state.dailyGoal;
     $("lang").value = lang;
@@ -45,7 +45,7 @@
     $("practice").textContent = mine.length ? "Practice saved words" : "Practice now";
     const ul = $("saved");
     ul.innerHTML = "";
-    if (!mine.length) ul.innerHTML = `<li class="empty">Tap ☆ Save word on a Google search card to build your list.</li>`;
+    if (!mine.length) ul.innerHTML = `<li class="empty">Tap ☆ Save on any translation to build your list. It syncs to all your devices.</li>`;
     for (const w of mine) {
       const li = document.createElement("li");
       li.innerHTML = `<button class="dg-icon-btn" title="Listen">🔊</button><span class="w">${L.esc(E.display(w))}</span><span class="en">${L.esc(w.en)}</span><button class="dg-icon-btn" title="Remove">✕</button>`;
@@ -54,7 +54,47 @@
       del.onclick = async () => { state = await S.update((s) => S.toggleSaved(s, w)); draw(); };
       ul.append(li);
     }
+  };
+
+  // Achievements
+  function drawAch() {
+    const got = state.achievements || {};
+    $("achCount").textContent = `(${Object.keys(got).length}/${S.ACHIEVEMENTS.length})`;
+    $("ach").innerHTML = S.ACHIEVEMENTS.map((a) => `<div class="p-badge ${got[a.id] ? "is-on" : ""}" title="${L.esc(a.desc)}">
+      <span>${a.icon}</span><b>${L.esc(a.title)}</b><small>${L.esc(a.desc)}</small></div>`).join("");
+    $("other").checked = state.otherSites !== false;
   }
+  const baseDraw = draw;
+  draw = () => { baseDraw(); drawAch(); };
+  $("other").onchange = async (e) => { state = await S.update((s) => { s.otherSites = e.target.checked; }); };
+
+  // Quick translate: works anywhere, including pages where extensions can't run.
+  $("tform").onsubmit = async (e) => {
+    e.preventDefault();
+    const text = $("tinput").value.trim();
+    if (!text) return;
+    const box = $("tresult");
+    box.innerHTML = `<div class="dg-skel"><i></i><i></i></div>`;
+    const f = await DUOOGLE_TRANSLATOR.translate(text, state.lang);
+    if (!f) { box.innerHTML = `<p class="p-err">Couldn't reach the translator. Check your connection.</p>`; return; }
+    state = await S.update((s) => { S.addHistory(s, f); S.checkAchievements(s); });
+    const shown = f.reversed ? f.en : f.word, saved = S.isSaved(state, f.lang, f.en);
+    box.innerHTML = `<div class="p-tword"><button class="dg-speak dg-speak-sm" title="Listen">🔊</button><b>${L.esc(shown)}</b></div>
+      ${f.pron ? `<div class="dg-pron">Sounds like: <b>${L.esc(f.pron)}</b></div>` : ""}
+      ${f.example ? `<div class="p-tex">${L.esc(f.example)}<div>${L.esc(f.exampleEn)}</div></div>` : ""}
+      <button class="dg-btn dg-btn-ghost p-tsave">${saved ? "★ Saved" : "☆ Save"}</button>`;
+    box.querySelector(".dg-speak").onclick = () => L.speak(f.word, f.lang);
+    box.querySelector(".p-tsave").onclick = async (ev) => {
+      let now;
+      state = await S.update((s) => { now = S.toggleSaved(s, { en: f.en, lang: f.lang, word: f.word, pron: f.pron, example: f.example, exampleEn: f.exampleEn }); S.checkAchievements(s); });
+      ev.target.textContent = now ? "★ Saved" : "☆ Save";
+      draw();
+    };
+    draw();
+  };
+
+  // Progress made in another tab or on another device shows up here right away.
+  chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c[S.KEY]) { state = S.normalize(c[S.KEY].newValue); draw(); } });
 
   $("lang").onchange = async (e) => { state = await S.update((s) => { s.lang = e.target.value; }); draw(); };
   $("sound").onchange = async (e) => {

@@ -460,7 +460,7 @@
         } else {
           opts.owl("sad", `No worries! It's “${esc(q.answer)}”. Try the next one!`);
         }
-        await opts.onResult(ok, xp, tries === 0);
+        await opts.onResult(ok, xp, tries === 0, q.type);
       };
       const miss = (msg) => {
         tries++;
@@ -578,5 +578,11 @@
     return { refresh: () => load(current && current.type, true), get current() { return current; } };
   }
 
-  self.DUOOGLE_QUESTIONS = { TYPES, next, mount, generators: G };
+  // English words from the same everyday topic (for the "Related vocabulary" list).
+  const relatedWords = (en, n = 4) => {
+    const t = TOPIC_OF[(en || "").toLowerCase().trim()];
+    return t ? E.shuffle(TOPICS[t].split(" ").filter((w) => w !== en.toLowerCase())).slice(0, n) : [];
+  };
+
+  self.DUOOGLE_QUESTIONS = { TYPES, next, mount, relatedWords, generators: G };
 })();

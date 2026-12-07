@@ -6,6 +6,10 @@
 //   2. Docs' hidden text-input frame, when it mirrors the selection.
 //   3. Docs' own copy command, run when you click "Translate" (the same as pressing Ctrl+C).
 // Copying text yourself (Ctrl+C) also translates it.
+//
+// Desktop: a small pop-up next to the selection; "More" opens the full Duoogle panel on the left.
+// Phones/tablets: a Sprout button below the selection opens the Duoogle bottom sheet.
+// Duoogle never changes the document: translations are only copied when you press Copy.
 (function () {
   if (window.top !== window) return;
   const S = self.DUOOGLE_STORE, L = self.DUOOGLE_LESSON, M = self.DUOOGLE_MASCOT, LG = self.DUOOGLE_LANG;
@@ -17,6 +21,16 @@
   const MAX_CHARS = 400;
 
   let state, host, root, card, chip, mascot, current = null, lastText = "", loadToken = 0, pending = null;
+  let shell, view;
+  const touchLayout = () => shell && shell.layout() !== "desktop" && matchMedia("(pointer: coarse)").matches || (shell && shell.layout() === "mobile");
+
+  // Full learning panel (left side on desktop, bottom sheet on phones).
+  function openPanel(text, mode = "open") {
+    hideAll();
+    view.show(text, { fromSelection: true });
+    shell.open(mode);
+    shell.scrollTop();
+  }
 
   // ---------- Selection geometry ----------
   function selectionRects() {
@@ -250,12 +264,12 @@
       <div class="dgd-word">${esc(shown)}</div>
       ${f.pron ? `<div class="dg-pron">${isTranslit ? "Pronunciation" : "Sounds like"}: <b>${esc(f.pron)}</b></div>` : ""}
       ${f.example ? `<div class="dg-example dgd-example"><div>${hi(f.example, f.word)}<div class="en">${esc(f.exampleEn)}</div></div></div>` : ""}
-      <div class="dgd-more" hidden></div>
       <div class="dgd-actions">
         <button class="dgd-act" data-a="listen" title="Listen">🔊<span>Listen</span></button>
         <button class="dgd-act ${saved ? "is-on" : ""}" data-a="save" title="Save to your word list">${saved ? "★" : "☆"}<span>${saved ? "Saved" : "Save"}</span></button>
+        <button class="dgd-act" data-a="copy" title="Copy the translation (the document is never changed)">⧉<span>Copy</span></button>
         <button class="dgd-act" data-a="practice" title="Quick quiz">🎯<span>Practice</span></button>
-        <button class="dgd-act" data-a="more" title="More meanings and examples">➕<span>More</span></button>
+        <button class="dgd-act" data-a="more" title="Open the full Duoogle panel: examples, related words and quizzes">⇤<span>More</span></button>
       </div>`;
     const btn = (a) => ui.body.querySelector(`[data-a="${a}"]`);
     btn("listen").onclick = () => L.speak(f.word, lang);
@@ -267,29 +281,13 @@
       if (now) { SND.play("tick"); ui.owl("cheer", "Saved to your word list! 🎉", 1800); }
       else ui.owl("idle", "Removed from your word list.");
     };
-    btn("more").onclick = () => toggleMore(ui, f);
+    btn("more").onclick = () => openPanel(current ? current.text : from);
+    btn("copy").onclick = async () => {
+      const ok = await self.DUOOGLE_VIEW.copyText(shown);
+      btn("copy").innerHTML = ok ? "✓<span>Copied</span>" : "⧉<span>Copy</span>";
+      ui.owl(ok ? "cheer" : "sad", ok ? "Copied! Paste it wherever you like." : "Couldn't copy. Try again.", 1500);
+    };
     btn("practice").onclick = () => practice(ui, f);
-    place(card, ui.anchor);
-  }
-
-  async function toggleMore(ui, f) {
-    const box = ui.body.querySelector(".dgd-more");
-    if (!box.hidden) { box.hidden = true; place(card, ui.anchor); return; }
-    box.hidden = false;
-    const groups = (f.dict || []).filter((d) => d.terms && d.terms.length);
-    let html = groups.length
-      ? groups.map((d) => `<div class="dgd-meaning"><span class="dg-pos">${esc(d.pos || "meaning")}</span>
-          ${d.terms.map((t) => `<button class="dg-alt">${esc(t)}</button>`).join("")}</div>`).join("")
-      : `<p class="dgd-msg">No other common meanings.</p>`;
-    html += `<div class="dg-section">More examples</div><div class="dgd-examples"><div class="dg-skel"><i></i></div></div>`;
-    box.innerHTML = html;
-    box.querySelectorAll(".dg-alt").forEach((b) => (b.onclick = () => L.speak(b.textContent, f.lang)));
-    place(card, ui.anchor);
-    const exs = (f.examplesEn || []).filter((e) => e.toLowerCase() !== (f.exampleEn || "").toLowerCase().replace(/\.$/, "")).slice(0, 3);
-    const list = box.querySelector(".dgd-examples");
-    if (!exs.length) { list.innerHTML = `<p class="dgd-msg">No extra examples for this one.</p>`; place(card, ui.anchor); return; }
-    const r = await Q.send({ type: "translateMany", lines: exs, tl: f.lang, sl: "en" });
-    list.innerHTML = exs.map((e, i) => `<div class="dgd-ex"><div>${esc((r && r.items[i]) || "")}</div><div class="en">${esc(e)}</div></div>`).join("");
     place(card, ui.anchor);
   }
 
@@ -318,6 +316,14 @@
     if (!rects.length) { if (!card || !card.matches(":hover")) hideAll(); return; }
     const anchor = unionRect(rects);
     const text = textFromPage(rects) || textFromEventFrame(rects);
+    if (touchLayout()) {
+      // Touch screens: a Sprout button below the selection; the sheet opens only when tapped.
+      shell.showSelectionButton(anchor, async () => {
+        const t = text || await textViaCopy();
+        if (t) openPanel(t, "preview");
+      });
+      return;
+    }
     if (text) open(text, anchor);
     else if (!card) showChip(anchor);
     else place(card, anchor);
@@ -341,15 +347,28 @@
 
   async function start() {
     state = await S.load();
+    shell = await self.DUOOGLE_SHELL.create({
+      site: "docs", side: "left", dock: false, defaultOpen: false, keepFocus: true,
+      fab: { right: "16px", bottom: "calc(96px + env(safe-area-inset-bottom))" },
+      onLangChange: () => view.refresh(),
+    });
+    view = self.DUOOGLE_VIEW.create(shell, { site: "docs" });
+    view.setHome((box) => { box.innerHTML = `<p class="dv-note">Highlight any text in your document to translate it. Duoogle never changes your document.</p>`; });
+    view.showHome();
+    // Mobile Docs and other HTML views use a normal text selection.
+    shell.watchSelection((text) => openPanel(text, shell.layout() === "mobile" ? "preview" : "open"), { allowEditable: true, maxLen: MAX_CHARS });
     document.addEventListener("mouseup", (e) => {
       if (host && e.composedPath().includes(host)) return;
+      if (e.composedPath().includes(shell.host)) return;
       schedule();
     }, true);
     document.addEventListener("mousedown", (e) => {
       if (host && e.composedPath().includes(host)) return;
+      if (e.composedPath().includes(shell.host)) return;
       if (card || chip) hideAll(); // click elsewhere to dismiss
     }, true);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideAll(); }, true);
+    document.addEventListener("touchend", (e) => { if (!e.composedPath().includes(shell.host)) schedule(500); }, { passive: true, capture: true });
     document.addEventListener("scroll", () => { if (card || chip) schedule(60); }, true);
     addEventListener("resize", () => { if (card || chip) schedule(60); });
     // Docs creates its input frame after load; keep trying to attach.
