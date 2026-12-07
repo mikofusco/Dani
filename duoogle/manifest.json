@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Duoogle",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Translate anything you search on Google or highlight in Google Docs, and practice it with quick, playful lessons.",
   "icons": {
     "16": "icons/icon16.png",
@@ -41,6 +41,7 @@
         "lib/sound.js",
         "lib/lesson-ui.js",
         "lib/quiz.js",
+        "lib/questions.js",
         "lib/translator.js",
         "content/content.js"
       ],

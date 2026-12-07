@@ -58,7 +58,16 @@ available to extensions directly. Duoogle tries, in order:
 Pressing **Ctrl+C / ⌘C** on any highlight also translates it.
 
 ### Practice
-- **Quick check** right under every translation: pick the correct translation, earn 5 XP.
+- **Quick challenge** under every translation (and every word you pick or highlight): one question in one of
+  **15 formats**, chosen at random: translation (type it), reverse translation, multiple choice, fill in the blank,
+  sentence meaning, word matching, pronunciation, listen and identify, spelling, synonym, opposite meaning,
+  word usage, grammar (correct form), real-life scenario, and related vocabulary.
+  - Formats are shuffled, never the same twice in a row, and recent ones are avoided for the rest of the session.
+  - Press **↻** for a different question. Identical questions never repeat.
+  - If a format doesn't suit the word (e.g. no known opposite, a non-Latin script for spelling), another is picked.
+  - Difficulty follows your level: 3 options at level 1 with letter hints; 4 options, typed answers and no hints later.
+  - Submit for instant feedback: Sprout cheers or droops, with a sound. A wrong answer lets you try again (half XP).
+    After two misses Sprout shows the answer. Answers earn **+10 XP** (+15 at level 3).
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
   Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
 - **Sprout the owl**, Duoogle's original mascot, reacts to everything you do. He's an egg-shaped green owl

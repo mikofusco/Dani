@@ -255,26 +255,16 @@
     const pool = await Q.distractors(f, f.lang, S.level(state), extra);
     if (ui.focus !== f || pool.length < 3) return;
     const quick = ui.main.querySelector(".dg-quick");
-    const q = Q.choiceQuestion(f, E.shuffle(pool), LG.LANGS[f.lang].name);
-    quick.innerHTML = `<div class="dg-section">Quick check</div><div class="dg-quick-q">${esc(q.prompt)}</div>`;
-    const grid = el("div", "dg-options");
-    q.options.forEach((o) => {
-      const b = el("button", "dg-option", esc(o.label));
-      b.onclick = async () => {
-        grid.querySelectorAll("button").forEach((x) => (x.disabled = true));
-        const right = q.options.find((x) => x.correct);
-        b.classList.add(o.correct ? "is-right" : "is-wrong");
-        if (!o.correct) [...grid.children][q.options.indexOf(right)].classList.add("is-right");
-        L.speak(f.word, f.lang);
-        SND.play(o.correct ? "correct" : "wrong");
-        if (o.correct) { ui.owl("cheer", "Yes! That's it! +5 XP 🎉"); setTimeout(() => ui.owl("celebrate", null, 1400), 950); }
-        else ui.owl("sad", `So close! It's “${esc(f.word)}”${f.pron ? `, said “${esc(f.pron)}”` : ""}. You'll get it next time!`);
-        state = await S.update((s) => { S.recordAnswer(s, f.lang, f.en, o.correct); if (o.correct) S.completeLesson(s, 5); });
+    quick.innerHTML = `<div class="dg-section">Quick challenge</div>`;
+    const box = el("div");
+    quick.append(box);
+    self.DUOOGLE_QUESTIONS.mount(box, {
+      f, pool, lang: f.lang, level: S.level(state, f.lang), owl: ui.owl,
+      onResult: async (ok, xp) => {
+        state = await S.update((s) => { S.recordAnswer(s, f.lang, f.en, ok); if (xp) S.completeLesson(s, xp); });
         refreshStats();
-      };
-      grid.append(b);
+      },
     });
-    quick.append(grid);
 
     const start = ui.main.querySelector(".dg-start");
     start.disabled = false;
