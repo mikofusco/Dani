@@ -1,99 +1,114 @@
-// Sprout: Duoogle's original owl mascot (wears headphones). Flat vector art (crisp at any size) with six expressions.
-// Moods: idle, think (curious), surprised, cheer (happy), sad (disappointed), celebrate (excited).
+// Bongo: Duoogle's gorilla mascot, drawn from the project's character sheet.
+// Flat vector art (crisp at any size). Moods:
+//   idle (standing, smiling) · think (curious, one brow up) · surprised · cheer (waving)
+//   sad (droopy) · celebrate (both arms up) · snack (eating a banana, eyes closed: used when saving words)
 (function () {
-  const NAME = "Sprout";
+  const NAME = "Bongo";
   const C = {
-    body: "#58CC02", dark: "#46A302", belly: "#E3FCB8", band: "#2B2B2B", cup: "#111111", pad: "#4A4A4A",
-    eye: "#FFFFFF", pupil: "#1F2A37", beak: "#FF9600", mouth: "#C2410C", feet: "#FF9600",
+    fur: "#2F3A4C", furDark: "#263041", face: "#6B7C93", faceDark: "#56667D",
+    eye: "#FFFFFF", pupil: "#1B2230", tongue: "#F06A6A", toes: "#F5A623",
+    banana: "#FFD23F", bananaDark: "#E0A800", stem: "#7A5230",
   };
-  const EYES = { l: 46, r: 74, y: 50 };
+  const EYES = { l: 47, r: 73, y: 42 };
+  const SHOULDER = { l: [34, 64], r: [86, 64] };
   let uid = 0;
 
-  // Wings: the outer <g> is animated by CSS; the inner pose is set per mood.
-  function wings(mood) {
-    const pose = { idle: 0, think: 0, surprised: 35, cheer: 75, sad: -14, celebrate: 125 }[mood] || 0;
-    const wing = (side) => {
-      const left = side === "l";
-      const d = left
-        ? "M26 64 C14 66 9 80 15 92 C19 90 24 82 28 72 Z"
-        : "M94 64 C106 66 111 80 105 92 C101 90 96 82 92 72 Z";
-      const pivot = left ? "27 66" : "93 66";
-      return `<g class="mascot-wing mascot-wing-${side}"><path d="${d}" fill="${C.dark}" transform="rotate(${left ? pose : -pose} ${pivot})"/></g>`;
-    };
-    return wing("l") + wing("r");
+  // Arm angles per mood (degrees, around the shoulder). Positive raises the left arm outward/up.
+  const POSE = {
+    idle: [0, 0], think: [0, 0], surprised: [25, 25], cheer: [0, 140],
+    sad: [-8, -8], celebrate: [140, 140], snack: [-40, -40],
+  };
+
+  function arm(side, angle) {
+    const left = side === "l";
+    const [px, py] = SHOULDER[side];
+    // Long gorilla arm hanging by the side, with a gray hand and three knuckles.
+    const a = left
+      ? `<path d="M38 60 C27 63 18 79 18 94 C21 98 28 98 31 94 C31 84 34 76 41 70 Z" fill="${C.fur}" stroke="${C.furDark}" stroke-width="1.2" stroke-linejoin="round"/>
+         <ellipse cx="24.5" cy="97" rx="7.2" ry="5.4" fill="${C.face}"/>
+         <circle cx="19.5" cy="100.5" r="2.6" fill="${C.face}"/><circle cx="24.5" cy="102" r="2.6" fill="${C.face}"/><circle cx="29.5" cy="100.5" r="2.6" fill="${C.face}"/>`
+      : `<path d="M82 60 C93 63 102 79 102 94 C99 98 92 98 89 94 C89 84 86 76 79 70 Z" fill="${C.fur}" stroke="${C.furDark}" stroke-width="1.2" stroke-linejoin="round"/>
+         <ellipse cx="95.5" cy="97" rx="7.2" ry="5.4" fill="${C.face}"/>
+         <circle cx="90.5" cy="100.5" r="2.6" fill="${C.face}"/><circle cx="95.5" cy="102" r="2.6" fill="${C.face}"/><circle cx="100.5" cy="100.5" r="2.6" fill="${C.face}"/>`;
+    return `<g class="mascot-arm mascot-arm-${side}"><g transform="rotate(${left ? angle : -angle} ${px} ${py})">${a}</g></g>`;
   }
 
-  // Sprout's signature headphones: they bounce, tilt and slip with his mood.
-  function phones(mood) {
-    const tilt = { sad: 6, think: -7 }[mood] || 0;
-    const drop = mood === "sad" ? 3 : 0;
-    return `<g class="mascot-phones"><g transform="translate(0 ${drop}) rotate(${tilt} 60 40)">
-      <path d="M21 52 C19 4 101 4 99 52" stroke="${C.band}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-      <rect x="11" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
-      <rect x="94" y="40" width="15" height="25" rx="7" fill="${C.cup}"/>
-      <rect x="15" y="45" width="7" height="15" rx="3.5" fill="${C.pad}"/>
-      <rect x="98" y="45" width="7" height="15" rx="3.5" fill="${C.pad}"/>
-    </g></g>`;
-  }
-
-  const eyeWhites = (rx = 13, ry = 15) =>
-    `<ellipse cx="${EYES.l}" cy="${EYES.y}" rx="${rx}" ry="${ry}" fill="${C.eye}"/>
-     <ellipse cx="${EYES.r}" cy="${EYES.y}" rx="${rx}" ry="${ry}" fill="${C.eye}"/>`;
-  const pupils = (dx, dy, r = 7) => [EYES.l, EYES.r].map((x) =>
+  const eyeWhites = (r = 10.5) =>
+    `<circle cx="${EYES.l}" cy="${EYES.y}" r="${r}" fill="${C.eye}"/><circle cx="${EYES.r}" cy="${EYES.y}" r="${r}" fill="${C.eye}"/>`;
+  const pupils = (dx, dy, r = 6) => [EYES.l, EYES.r].map((x) =>
     `<circle cx="${x + dx}" cy="${EYES.y + dy}" r="${r}" fill="${C.pupil}"/>
-     <circle cx="${x + dx + r * 0.35}" cy="${EYES.y + dy - r * 0.4}" r="${r * 0.36}" fill="#fff"/>`).join("");
-  const happyEyes = () =>
-    `<path d="M35 53 Q46 39 57 53" stroke="${C.pupil}" stroke-width="5" fill="none" stroke-linecap="round"/>
-     <path d="M63 53 Q74 39 85 53" stroke="${C.pupil}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+     <circle cx="${x + dx + r * 0.4}" cy="${EYES.y + dy - r * 0.42}" r="${r * 0.36}" fill="#fff"/>`).join("");
+  const closedEyes = () =>
+    `<path d="M40 44 Q47 36 54 44" stroke="${C.pupil}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+     <path d="M66 44 Q73 36 80 44" stroke="${C.pupil}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   const blinkLids = () => {
     const st = "transform:scaleY(0);transform-box:fill-box;transform-origin:50% 0";
     return `<g class="mascot-lids">
-      <ellipse cx="${EYES.l}" cy="${EYES.y}" rx="13.5" ry="15.5" fill="${C.body}" style="${st}"/>
-      <ellipse cx="${EYES.r}" cy="${EYES.y}" rx="13.5" ry="15.5" fill="${C.body}" style="${st}"/></g>`;
+      <ellipse cx="${EYES.l}" cy="${EYES.y}" rx="11" ry="11" fill="${C.face}" style="${st}"/>
+      <ellipse cx="${EYES.r}" cy="${EYES.y}" rx="11" ry="11" fill="${C.face}" style="${st}"/></g>`;
   };
+  const nose = `<path d="M54.5 51 Q60 46.5 65.5 51 Q65.5 55.5 60 55.5 Q54.5 55.5 54.5 51 Z" fill="${C.faceDark}"/>
+    <ellipse cx="57.6" cy="52.6" rx="1.7" ry="1.3" fill="${C.fur}"/><ellipse cx="62.4" cy="52.6" rx="1.7" ry="1.3" fill="${C.fur}"/>`;
+  const smile = `<path d="M52 60 Q60 66.5 68 60" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const openMouth = (h = 10) => `<path d="M51 59 Q60 57.5 69 59 Q67 ${59 + h} 60 ${59 + h} Q53 ${59 + h} 51 59 Z" fill="${C.fur}"/>
+    <path d="M54.5 ${57 + h * 0.85} Q60 ${53 + h * 0.85} 65.5 ${57 + h * 0.85} Q63 ${59 + h} 60 ${59 + h} Q57 ${59 + h} 54.5 ${57 + h * 0.85} Z" fill="${C.tongue}"/>`;
 
   function face(mood) {
     const id = `dg-eyes-${++uid}`;
-    const lidClip = `<clipPath id="${id}"><ellipse cx="${EYES.l}" cy="${EYES.y}" rx="13" ry="15"/><ellipse cx="${EYES.r}" cy="${EYES.y}" rx="13" ry="15"/></clipPath>`;
-    const lid = (d) => `<path d="${d}" fill="${C.body}" clip-path="url(#${id})"/>`;
-    const beak = `<path d="M54 63 Q60 59 66 63 Q63 70 60 72 Q57 70 54 63 Z" fill="${C.beak}"/>`;
-    const openBeak = (h) => `<path d="M54 62 Q60 58 66 62 Q60 65 54 62 Z" fill="${C.beak}"/>
-      <ellipse cx="60" cy="${66 + h / 2}" rx="5" ry="${h}" fill="${C.mouth}"/>
-      <path d="M55 64 Q60 61 65 64" stroke="${C.beak}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    const cheeks = () => "";
-
+    const clip = `<clipPath id="${id}"><circle cx="${EYES.l}" cy="${EYES.y}" r="10.5"/><circle cx="${EYES.r}" cy="${EYES.y}" r="10.5"/></clipPath>`;
+    const lid = (d) => `<path d="${d}" fill="${C.face}" clip-path="url(#${id})"/>`;
     switch (mood) {
       case "cheer":
       case "celebrate":
-        return `${happyEyes()}${cheeks(0.85)}${openBeak(mood === "celebrate" ? 5 : 4)}`;
+        return `${eyeWhites()}${pupils(0, 1)}${nose}${openMouth(mood === "celebrate" ? 11 : 9)}`;
+      case "snack":
+        return `${closedEyes()}${nose}
+          <path d="M54 61 Q57 64 60 61.5 Q63 64 66 61" stroke="${C.fur}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="68" cy="59" rx="3.2" ry="2.4" fill="${C.faceDark}" opacity=".7"/>`;
       case "surprised":
-        return `${eyeWhites(14, 17)}${pupils(0, 0, 4.5)}${cheeks(0.4)}${openBeak(6)}`;
+        return `${eyeWhites(11.5)}${pupils(0, 0, 4.4)}${nose}
+          <ellipse cx="60" cy="63.5" rx="4.6" ry="5.6" fill="${C.fur}"/><ellipse cx="60" cy="66.4" rx="2.8" ry="1.8" fill="${C.tongue}"/>`;
       case "sad":
-        return `${eyeWhites()}${pupils(0, 5, 6.5)}
-          ${lidClip}${lid("M30 47 L60 40 L60 28 L30 28 Z")}${lid("M90 47 L60 40 L60 28 L90 28 Z")}
-          ${cheeks(0.35)}${beak}
-          <path d="M54 79 Q60 75 66 79" stroke="${C.dark}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+        return `${eyeWhites()}${pupils(0, 4, 5.6)}${clip}
+          ${lid("M34 40 L60 31 L60 28 L34 28 Z")}${lid("M86 40 L60 31 L60 28 L86 28 Z")}
+          <path d="M39 30 L53 26.5" stroke="${C.fur}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M81 30 L67 26.5" stroke="${C.fur}" stroke-width="2.6" stroke-linecap="round"/>
+          ${nose}<path d="M53 64.5 Q60 59.5 67 64.5" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       case "think":
-        return `${eyeWhites()}${pupils(4, -5, 6.5)}
-          ${lidClip}${lid("M30 42 L60 40 L60 28 L30 28 Z")}
-          ${blinkLids()}${cheeks(0.45)}${beak}`;
+        return `${eyeWhites()}${pupils(3, -3.5, 5.6)}
+          <path d="M66 27.5 Q73 22.5 80 27" stroke="${C.fur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          ${blinkLids()}${nose}<path d="M55 62 Q60 60.2 66 61.4" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       default:
-        return `${eyeWhites()}${pupils(1, 2)}${blinkLids()}${cheeks()}${beak}`;
+        return `${eyeWhites()}${pupils(1, 1.5)}${blinkLids()}${nose}${smile}`;
     }
   }
 
+  const banana = `<g class="mascot-banana">
+      <path d="M54 97 C51 88 55 79 63 75 C62 80 61.5 86 62.5 92 C60.5 95.5 57.5 97.5 54 97 Z" fill="${C.banana}" stroke="${C.bananaDark}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M62.5 75.5 L65 72" stroke="${C.stem}" stroke-width="2.6" stroke-linecap="round"/></g>`;
+
   function svg(mood = "idle", size = 64) {
     if (mood === "happy") mood = "idle";
-    const foot = (x) => [x - 5, x, x + 5].map((cx, i) =>
-      `<ellipse cx="${cx}" cy="${i === 1 ? 110 : 108.5}" rx="3.6" ry="3" fill="${C.feet}"/>`).join("");
+    const [al, ar] = POSE[mood] || POSE.idle;
+    const toes = (x) => [x - 6, x - 2, x + 2, x + 6].map((cx) => `<circle cx="${cx}" cy="109.5" r="2.6" fill="${C.toes}"/>`).join("");
     return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"
-        role="img" aria-label="${NAME} the owl" shape-rendering="geometricPrecision">
-      ${wings(mood)}
-      <path d="M60 19 C87 19 101 46 101 70 C101 94 83 108 60 108 C37 108 19 94 19 70 C19 46 33 19 60 19 Z" fill="${C.body}"/>
-      <ellipse cx="60" cy="88" rx="23" ry="16" fill="${C.belly}"/>
-      ${face(mood)}
-      ${phones(mood)}
-      ${foot(46)}${foot(74)}
+        role="img" aria-label="${NAME} the gorilla" shape-rendering="geometricPrecision">
+      <ellipse cx="47" cy="104" rx="10" ry="6.5" fill="${C.fur}"/>${toes(47)}
+      <ellipse cx="73" cy="104" rx="10" ry="6.5" fill="${C.fur}"/>${toes(73)}
+      <path d="M35 62 C28 74 30 96 41 105 L79 105 C90 96 92 74 85 62 C77 56 43 56 35 62 Z" fill="${C.fur}"/>
+      <path d="M60 71 C70 68 79 73 79 83 C79 93 70 99 60 99 C50 99 41 93 41 83 C41 73 50 68 60 71 Z" fill="${C.face}"/>
+      <g class="mascot-head">
+        <circle cx="29.5" cy="45" r="7.5" fill="${C.face}"/><circle cx="29.5" cy="45" r="3.8" fill="${C.faceDark}"/>
+        <circle cx="90.5" cy="45" r="7.5" fill="${C.face}"/><circle cx="90.5" cy="45" r="3.8" fill="${C.faceDark}"/>
+        <path d="M60 11 C80 11 90 26 90 43 C90 59 78 69 60 69 C42 69 30 59 30 43 C30 26 40 11 60 11 Z" fill="${C.fur}"/>
+        <path class="mascot-tuft" d="M50 15 Q53 6 58 12 Q61 3 66 11 Q72 6 72 15 Q61 10 50 15 Z" fill="${C.fur}"/>
+        <circle cx="${EYES.l}" cy="${EYES.y}" r="13.5" fill="${C.face}"/>
+        <circle cx="${EYES.r}" cy="${EYES.y}" r="13.5" fill="${C.face}"/>
+        <ellipse cx="60" cy="57" rx="18" ry="12" fill="${C.face}"/>
+        ${face(mood)}
+      </g>
+      ${arm("l", al)}${arm("r", ar)}
+      ${mood === "snack" ? banana : ""}
     </svg>`;
   }
 
@@ -132,7 +147,7 @@
       void el.offsetWidth; // restart animations, even for the same mood twice in a row
       el.className = `mascot mascot-${next}`;
       fx.innerHTML = next === "sad" ? `<i class="mascot-drop"></i>` : "";
-      if (next === "cheer") sparkles(7);
+      if (next === "cheer" || next === "snack") sparkles(7);
       if (next === "celebrate") sparkles(11);
       mood = next;
     }

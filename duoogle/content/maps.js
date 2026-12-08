@@ -1,6 +1,6 @@
 // Duoogle on Google Maps: learn the language of the places you explore.
-// Desktop: a Sprout tab on the right edge opens a dropdown side panel that keeps the map, search box and
-// zoom controls visible. Phones: a floating Sprout button opens a compact bottom sheet.
+// Desktop: a Bongo tab on the right edge opens a dropdown side panel that keeps the map, search box and
+// zoom controls visible. Phones: a floating Bongo button opens a compact bottom sheet.
 // Translates place names, categories, addresses, descriptions, reviews and directions that Maps shows as text,
 // plus anything you select. (Street names drawn on the map image itself can't be read.)
 (function () {

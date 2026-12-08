@@ -172,7 +172,7 @@
         ev.target.setAttribute("aria-pressed", String(now));
         ev.target.textContent = now ? "★ Saved" : "☆ Save";
         if (now) SND.play("tick");
-        shell.owl(now ? "cheer" : "idle", now ? "Saved to your word list! It's on all your devices now." : "Removed from your word list.", 1800);
+        shell.owl(now ? "snack" : "idle", now ? "Saved to your word list! 🍌 It's on all your devices now." : "Removed from your word list.", 1800);
       };
       moreExamples(f);
       vocab(f, sentence);

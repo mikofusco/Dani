@@ -1,8 +1,8 @@
 // Duoogle's responsive shell, shared by Google Search, Docs, Maps and other websites.
 //
-//   desktop  (wide screen, mouse):  side panel (left by default) that slides open, resizes, collapses to a Sprout tab
+//   desktop  (wide screen, mouse):  side panel (left by default) that slides open, resizes, collapses to a Bongo tab
 //   tablet   (medium or touch):     narrower overlay side panel with touch-size controls
-//   mobile   (phone, any rotation): floating Sprout button → compact preview sheet → expanded bottom sheet
+//   mobile   (phone, any rotation): floating Bongo button → compact preview sheet → expanded bottom sheet
 //
 // The same header, mascot, content area and progress footer are used everywhere; only the frame changes.
 (function () {
@@ -35,7 +35,7 @@
    *   side: "left" | "right",          desktop/tablet panel side
    *   dock: boolean,                   push the page over instead of covering it (desktop, when there's room)
    *   inset: { top, right, bottom },   desktop panel inset in px (e.g. to keep Maps controls visible)
-   *   fab: { left|right, top|bottom }, mobile Sprout button position (CSS values)
+   *   fab: { left|right, top|bottom }, mobile Bongo button position (CSS values)
    *   keepFocus: boolean,              clicks on the panel never take focus from the page (Google Docs)
    *   defaultOpen: boolean,            first-visit state
    *   onLangChange(lang)
@@ -123,7 +123,7 @@
     frame.style.setProperty("--dgs-bottom", (inset.bottom || 0) + "px");
     frame.style.setProperty("--dgs-edge", (inset.right || inset.left || 0) + "px");
     if (inset.top || inset.bottom || inset.right || inset.left) root.classList.add("dgs-floating");
-    if (opts.launcher === false) root.classList.add("dgs-quiet"); // no Sprout tab until the user first opens Duoogle here
+    if (opts.launcher === false) root.classList.add("dgs-quiet"); // no Bongo tab until the user first opens Duoogle here
 
     // Dark pages get the dark theme.
     const solid = [document.body, document.documentElement].filter(Boolean)
@@ -172,7 +172,7 @@
       expandBtn.title = st === "open" ? "Show less" : "Show quiz, examples & more";
       expandBtn.setAttribute("aria-label", expandBtn.title);
       closeBtn.textContent = mobile ? "✕" : opts.side === "right" ? "»" : "«";
-      closeBtn.title = mobile ? "Minimize to Sprout (your word stays here)" : "Collapse panel (Esc)";
+      closeBtn.title = mobile ? "Minimize to Bongo (your word stays here)" : "Collapse panel (Esc)";
       closeBtn.setAttribute("aria-label", closeBtn.title);
       sndBtn.textContent = state.sound === false ? "🔇" : "🔔";
       sndBtn.title = "Sound effects on/off";
@@ -339,7 +339,7 @@
       selBtn.hidden = false;
       const bw = selBtn.offsetWidth || 120, bh = selBtn.offsetHeight || 40;
       // On touch screens the browser's own selection menu sits above the text and the handles hang below it,
-      // so Sprout goes further below the selection.
+      // so Bongo goes further below the selection.
       let top = rect.bottom + (mobile ? 34 : 8);
       if (top + bh > innerHeight - 8) top = rect.top - bh - (mobile ? 56 : 8);
       const left = Math.max(8, Math.min(rect.right - bw / 2, innerWidth - bw - 8));

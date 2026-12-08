@@ -29,14 +29,14 @@ The mobile build is for **Firefox for Android**, which does run extensions:
 4. Firefox asks for website access in its add-on permissions: allow Duoogle on all sites.
 
 To try the mobile design without a phone, use Chrome's **device toolbar** (DevTools → Ctrl+Shift+M / ⌘⇧M →
-pick a phone) and reload the page. Duoogle switches to the floating Sprout button and bottom sheet automatically.
+pick a phone) and reload the page. Duoogle switches to the floating Bongo button and bottom sheet automatically.
 
 ## Works on every screen
 
 | | Desktop | Tablet | Phone |
 |---|---|---|---|
-| Panel | Side panel (left), slides open, **drag the edge to resize**, collapses to a Sprout tab | Narrower overlay panel | Floating Sprout → **preview sheet** (translation, pronunciation, example) → **expanded sheet** (quiz, vocabulary, progress) |
-| Open / close | Sprout tab, highlight text, or **Alt+Shift+D** | Same, with larger touch targets | Tap Sprout; drag the sheet's handle up/down; ✕ minimizes to Sprout and keeps your word on its badge |
+| Panel | Side panel (left), slides open, **drag the edge to resize**, collapses to a Bongo tab | Narrower overlay panel | Floating Bongo → **preview sheet** (translation, pronunciation, example) → **expanded sheet** (quiz, vocabulary, progress) |
+| Open / close | Bongo tab, highlight text, or **Alt+Shift+D** | Same, with larger touch targets | Tap Bongo; drag the sheet's handle up/down; ✕ minimizes to Bongo and keeps your word on its badge |
 | Remembers | Open/closed and width per site | Same | Preview or minimized |
 | Sideways phone | | | The sheet becomes a side sheet so the page stays visible |
 
@@ -47,9 +47,9 @@ arrow keys on the resize handle.
 
 ### Where it works
 - **Google Search**: the panel opens beside the results and pushes them over (desktop) so nothing is covered. It translates your search, or any words you tap or highlight.
-- **Google Docs**: highlight text for the small pop-up, then **More** opens the full panel on the left. On phones, a Sprout button below your selection opens the bottom sheet. Duoogle **never edits your document**. Copy puts the translation on your clipboard only when you press it.
-- **Google Maps**: a Sprout tab on the right edge opens a dropdown panel that leaves the search box, place panel, zoom and account buttons visible. It lists what Maps shows as text (place name, category, address, description, reviews, directions) to translate with one tap. It also has travel phrases and a travel quiz. On phones the Sprout button sits on the left edge, away from Maps' own buttons. *Street names drawn on the map picture itself are images, so they can't be read.*
-- **Any other website**: select text and a Sprout **Translate** button appears. Nothing is shown before that, and you can switch it off in the popup.
+- **Google Docs**: highlight text for the small pop-up, then **More** opens the full panel on the left. On phones, a Bongo button below your selection opens the bottom sheet. Duoogle **never edits your document**. Copy puts the translation on your clipboard only when you press it.
+- **Google Maps**: a Bongo tab on the right edge opens a dropdown panel that leaves the search box, place panel, zoom and account buttons visible. It lists what Maps shows as text (place name, category, address, description, reviews, directions) to translate with one tap. It also has travel phrases and a travel quiz. On phones the Bongo button sits on the left edge, away from Maps' own buttons. *Street names drawn on the map picture itself are images, so they can't be read.*
+- **Any other website**: select text and a Bongo **Translate** button appears. Nothing is shown before that, and you can switch it off in the popup.
 - **Pages where extensions can't run** (browser settings, extension stores, PDFs in some browsers): use the **Translate anything** box in the toolbar popup.
 
 ![Maps panel](screenshots/maps-panel.png)
@@ -78,10 +78,10 @@ Translations come from Google Translate's public web endpoint, with MyMemory and
 
 ### Google Docs: highlight to translate
 Open any Google Doc (new or existing) and highlight a word, phrase or sentence. A compact Duoogle card appears in the
-margin beside the page, so it doesn't cover your text, with Sprout looking curious:
+margin beside the page, so it doesn't cover your text, with Bongo looking curious:
 
 - **The original text and its translation**, a pronunciation guide and an example sentence.
-- **🔊 Listen**, **☆ Save** (Sprout cheers), **🎯 Practice** (a quick quiz; Sprout celebrates when you finish) and **➕ More** (other meanings and extra examples).
+- **🔊 Listen**, **☆ Save** (Bongo cheers), **🎯 Practice** (a quick quiz; Bongo celebrates when you finish) and **➕ More** (other meanings and extra examples).
 - Your highlight stays in place, typing and editing work as normal, and clicking anywhere else or pressing Esc closes the card.
 - Language, saved words, XP and streaks are shared with the Google Search card and the popup.
 
@@ -105,24 +105,24 @@ Pressing **Ctrl+C / ⌘C** on any highlight also translates it.
   - Press **↻** for a different question. Identical questions never repeat.
   - If a format doesn't suit the word (e.g. no known opposite, a non-Latin script for spelling), another is picked.
   - Difficulty follows your level: 3 options at level 1 with letter hints; 4 options, typed answers and no hints later.
-  - Submit for instant feedback: Sprout cheers or droops, with a sound. A wrong answer lets you try again (half XP).
-    After two misses Sprout shows the answer. Answers earn **+10 XP** (+15 at level 3).
+  - Submit for instant feedback: Bongo cheers or droops, with a sound. A wrong answer lets you try again (half XP).
+    After two misses Bongo shows the answer. Answers earn **+10 XP** (+15 at level 3).
 - **20-second lesson**: pick the translation, a listening question ("What does … mean?"), then fill in the blank or matching pairs.
   Wrong answer choices are everyday words translated live into your language, matched to what you searched (word, phrase or sentence).
-- **Sprout the owl**, Duoogle's original mascot, reacts to everything you do. He's an egg-shaped green owl
-  wearing black headphones, with big round eyes, small wings and three-toed orange feet.
-  He's drawn as a vector graphic, so he stays sharp at any size.
+- **Bongo the gorilla**, Duoogle's mascot, drawn from the project's character sheet, reacts to everything you do.
+  He has dark navy fur, a slate-gray face and chest, big round eyes, a little hair tuft, gray hands and orange toes.
 
-  | Moment | Expression | Animation |
+  | Moment | Pose | Animation |
   |---|---|---|
-  | Waiting | Neutral | Breathing, blinking, headphones bob, wings rest |
-  | Translating | Curious: one eyelid lowered, looking up | Head tilt, headphones tilt as he listens |
-  | Translation revealed | Surprised: wide eyes, open beak | Quick pop, headphones jump up |
-  | Correct answer | Happy: smiling eyes, open beak | Jump, wing flaps, headphones bounce, sparkles |
-  | Wrong answer | Disappointed: droopy eyelids, small frown | Head lowers, headphones slip, sweat drop |
-  | Lesson complete / XP / daily goal | Excited: wings straight up | Double hop, fast flaps, big sparkle burst |
+  | Waiting | Standing, smiling | Breathing, blinking, arms sway, tuft wiggles |
+  | Translating | Curious: one brow up, looking up | Head tilt, scratches with one arm |
+  | Translation revealed | Surprised: wide eyes, "O" mouth, arms out | Quick pop, tuft springs up |
+  | Correct answer | Waving, open smile | Jump, waving arm, sparkles |
+  | Wrong answer | Droopy brows, small frown | Head lowers, sweat drop |
+  | Lesson complete / XP / daily goal | Both arms up, big smile | Double hop, arm pumps, big sparkle burst |
+  | Word saved | Eating a banana, eyes closed | Munching |
 
-  ![Sprout's expressions](screenshots/sprout-expressions.png)
+  ![Bongo's expressions](screenshots/mascot-expressions.png)
 
 ### Sounds
 Original sound effects, generated in the browser (no audio files): a bright rising chime for correct answers,
@@ -134,14 +134,14 @@ Turn them off with the 🔔 button on the card or in the popup.
   level and achievements sync through your browser account (`chrome.storage.sync`; Chrome's sync between computers,
   Firefox Sync between Firefox on desktop and Android). Progress from two devices is merged, not overwritten,
   and a word you delete on one device stays deleted on the others.
-- **11 achievements** (first word, 3- and 7-day streaks, 100/500 XP, try 10 question types, use Duoogle in Search + Docs + Maps…), celebrated by Sprout.
+- **11 achievements** (first word, 3- and 7-day streaks, 100/500 XP, try 10 question types, use Duoogle in Search + Docs + Maps…), celebrated by Bongo.
 - Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
 - Save any translation to your word list (☆ Save) and practice saved or recent words from the popup.
 - Difficulty adapts as you learn more: wrong answer choices become the same kind of word as the answer.
 
 ## Customizing
 - **Built-in words**: `data/vocab.js` is only an offline fallback; translation works for anything.
-- **Mascot**: Sprout is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
+- **Mascot**: Bongo is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
 - **Font**: Nunito (SIL Open Font License) is bundled in `fonts/`, so it works offline.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 

@@ -8,7 +8,7 @@
 // Copying text yourself (Ctrl+C) also translates it.
 //
 // Desktop: a small pop-up next to the selection; "More" opens the full Duoogle panel on the left.
-// Phones/tablets: a Sprout button below the selection opens the Duoogle bottom sheet.
+// Phones/tablets: a Bongo button below the selection opens the Duoogle bottom sheet.
 // Duoogle never changes the document: translations are only copied when you press Copy.
 (function () {
   if (window.top !== window) return;
@@ -162,7 +162,7 @@
     lastText = "";
   }
 
-  // Small Sprout button shown when Duoogle can't read the selection on its own.
+  // Small Bongo button shown when Duoogle can't read the selection on its own.
   function showChip(anchor) {
     mount();
     if (card) return;
@@ -278,7 +278,7 @@
       state = await S.update((s) => { now = S.toggleSaved(s, { en: f.en, lang, word: f.word, pron: f.pron, example: f.example, exampleEn: f.exampleEn }); });
       btn("save").classList.toggle("is-on", now);
       btn("save").innerHTML = now ? "★<span>Saved</span>" : "☆<span>Save</span>";
-      if (now) { SND.play("tick"); ui.owl("cheer", "Saved to your word list! 🎉", 1800); }
+      if (now) { SND.play("tick"); ui.owl("snack", "Saved to your word list! 🍌", 1800); }
       else ui.owl("idle", "Removed from your word list.");
     };
     btn("more").onclick = () => openPanel(current ? current.text : from);
@@ -317,7 +317,7 @@
     const anchor = unionRect(rects);
     const text = textFromPage(rects) || textFromEventFrame(rects);
     if (touchLayout()) {
-      // Touch screens: a Sprout button below the selection; the sheet opens only when tapped.
+      // Touch screens: a Bongo button below the selection; the sheet opens only when tapped.
       shell.showSelectionButton(anchor, async () => {
         const t = text || await textViaCopy();
         if (t) openPanel(t, "preview");
