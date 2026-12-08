@@ -31,6 +31,34 @@ The mobile build is for **Firefox for Android**, which does run extensions:
 To try the mobile design without a phone, use Chrome's **device toolbar** (DevTools → Ctrl+Shift+M / ⌘⇧M →
 pick a phone) and reload the page. Duoogle switches to the floating Bongo button and bottom sheet automatically.
 
+## Meet Bongo (first-time introduction)
+
+The first time you install Duoogle, a short, skippable introduction opens. The story: Duo got tired of waiting for you
+to finish your lessons, so he sent Bongo the gorilla to try something different.
+
+1. **Welcome**: "Hey! So... Duo sent me." Bongo waves, gets confused about your skipped lessons, shrugs about Duo and ends on a thumbs-up.
+2. **Search**: an animated demo types a search and the Duoogle panel slides in.
+3. **Highlight**: a word gets highlighted and the Translate button pops up, in Search, Docs, Maps and other websites (tap to switch).
+4. **Learn**: a real mini-quiz (multiple choice, fill in the blank, pronunciation). Bongo celebrates right answers and is *playfully* unimpressed by wrong ones.
+5. **Your languages**: the language you speak, the one to learn (18 options), and Beginner / Intermediate / Advanced.
+6. **Customize**: quiz frequency, question types, theme, where Duoogle appears, mascot animations, XP and streak notices, daily reminder.
+7. **"Alright, we're officially a team."** **Let's go!** opens a Google search so you can try it right away.
+
+Every choice is saved immediately. **Skip intro** works on any screen (Bongo has a comment about that). Close the tab halfway and it
+picks up where you left off. It's shown once per browser account (sync remembers it on your other devices), and
+**Settings → Replay Bongo's introduction** brings it back. Until you finish or dismiss it, the popup offers it in a small banner,
+and the panel mentions it once.
+
+| Welcome | Mini-quiz | Phone |
+|---|---|---|
+| ![](screenshots/intro-welcome.png) | ![](screenshots/intro-learn.png) | <img src="screenshots/intro-phone.png" width="200"> |
+
+Bongo's personality carries into the rest of Duoogle: quiz reactions ("Correct. See? No app required." / "Oof. I won't tell Duo."),
+saving words ("right next to my bananas"), streak reminders ("Your streak is getting nervous"), achievements ("Don't let it go to your head")
+and round summaries. New expressions: wave, confused, shrug, point, thumbs-up and unimpressed.
+
+![More expressions](screenshots/mascot-more.png)
+
 ## Simple by default
 
 Every translation shows just the essentials: **the selected text, the translation, pronunciation with 🔊, one example and ☆ Save**
@@ -179,7 +207,7 @@ Turn them off in Settings › Rewards & reminders.
 
 ## Customizing
 - **Built-in words**: `data/vocab.js` is only an offline fallback; translation works for anything.
-- **Mascot**: Bongo is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`.
+- **Mascot**: Bongo is drawn in SVG in `lib/mascot.js` (expressions) and animated in `lib/ui.css`. His lines live in `onboarding/onboarding.js` (intro) and `lib/questions.js` (quiz reactions).
 - **Font**: Nunito (SIL Open Font License) is bundled in `fonts/`, so it works offline.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 

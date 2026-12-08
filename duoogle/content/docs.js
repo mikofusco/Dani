@@ -221,7 +221,7 @@
 
   function showError(anchor, msg) {
     const ui = buildCard(anchor);
-    ui.owl("sad", "Oops!");
+    ui.owl("confused", "Hmm, that one got away from me.");
     ui.body.innerHTML = `<p class="dgd-msg">${esc(msg)}</p>`;
     place(card, anchor);
   }
@@ -245,7 +245,7 @@
     const f = await T.translate(text, state.lang, { autoDetect: c.autoDetect, native: c.nativeLang });
     if (my !== loadToken) return;
     if (!f) {
-      ui.owl("sad", "I couldn't reach the translator.");
+      ui.owl("confused", "I couldn't reach the translator.");
       ui.body.innerHTML = `<div class="dgd-original">${esc(text)}</div>
         <p class="dgd-msg">Check your internet connection, or your network may block Google Translate. </p>`;
       const retry = el("button", "dg-btn", "Try again");
@@ -288,7 +288,7 @@
       state = await S.update((s) => { now = S.toggleSaved(s, { en: f.en, lang, word: f.word, pron: f.pron, example: f.example, exampleEn: f.exampleEn }); });
       btn("save").classList.toggle("is-on", now);
       btn("save").innerHTML = now ? "★<span>Saved</span>" : "☆<span>Save</span>";
-      if (now) { SND.play("tick"); ui.owl("snack", "Saved to your word list! 🍌", 1800); }
+      if (now) { SND.play("tick"); ui.owl("snack", "Saved. Right next to my bananas 🍌", 1800); }
       else ui.owl("idle", "Removed from your word list.");
     };
     btn("more").onclick = () => openPanel(current ? current.text : from);

@@ -67,7 +67,7 @@
         opts.owl("cheer", E().pick(CHEERS));
         speak(q.type === "fill" && q.focus.example ? q.focus.example : q.focus.word, lang);
       } else {
-        opts.owl("sad", `Almost! Tip: it sounds like “${q.focus.pron || q.focus.word}”.`);
+        opts.owl("meh", `Almost! Tip: it sounds like “${q.focus.pron || q.focus.word}”.`);
       }
       footer({
         state: correct ? "right" : "wrong",

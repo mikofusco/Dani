@@ -123,7 +123,9 @@
         S.applyPrefs(state); flash("✓ Settings reset"); opts.onChange && opts.onChange(state, "settings"); render();
       });
       const navFoot = el("div", "ds-nav-foot");
-      navFoot.append(reset);
+      const intro = el("button", "ds-link ds-intro", `Replay ${self.DUOOGLE_MASCOT ? self.DUOOGLE_MASCOT.NAME : "the"}'s introduction`);
+      intro.onclick = () => self.DUOOGLE_QUIZ.send({ type: "openIntro", replay: true });
+      navFoot.append(intro, reset);
       if (opts.showFullLink) {
         const full = el("button", "ds-link", "Open full settings page ↗");
         full.onclick = () => self.DUOOGLE_QUIZ.send({ type: "openOptions" });

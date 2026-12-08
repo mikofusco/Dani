@@ -637,3 +637,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dgs-frame { container-type: inline-size; }
 @container (max-width: 400px) { .dgs-logo-text { display: none; } }
 .dgs-toast:not(.is-on) { visibility: hidden; transition: transform .3s, opacity .3s, visibility 0s .3s; }
+
+
+/* More of Bongo's expressions (onboarding and everyday reactions). Subtle and short. */
+.mascot-wave .mascot-arm-r { animation: arm-wave .45s ease-in-out 5; }
+.mascot-wave .mascot-body { animation: mascot-pop .45s ease-out both; }
+.mascot-confused .mascot-body { animation: mascot-tilt .5s ease-out both; }
+.mascot-confused .mascot-arm-r { animation: arm-scratch .4s ease-in-out 4; }
+.mascot-q { position: absolute; right: 2%; top: -6%; font: 900 calc(var(--mascot-size) * .26)/1 Nunito, sans-serif; color: #1CB0F6; font-style: normal;
+  animation: mascot-q 1.6s ease-in-out infinite; }
+.mascot-shrug .mascot-body { animation: mascot-shrug .7s ease-in-out 2; }
+.mascot-shrug .mascot-arm-l { animation: arm-pump-r .35s ease-in-out 4; }
+.mascot-shrug .mascot-arm-r { animation: arm-pump-l .35s ease-in-out 4; }
+.mascot-point .mascot-arm-r, .mascot-point .mascot-finger { animation: arm-point .8s ease-in-out 3; }
+.mascot-thumbs .mascot-body { animation: mascot-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.mascot-thumbs .mascot-arm-r, .mascot-thumbs .mascot-thumb { animation: arm-thumb .5s ease-in-out .3s 2; }
+.mascot-meh .mascot-body { animation: mascot-shake .6s ease-in-out both; }
+.mascot-arm-r, .mascot-thumb, .mascot-finger { transform-origin: 86px 64px; }
+@keyframes mascot-q { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-12%) rotate(8deg); } }
+@keyframes mascot-shrug { 0%,100% { transform: none; } 40% { transform: translateY(-5%) scale(1.02,.98); } }
+@keyframes arm-point { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg) translateX(2px); } }
+@keyframes arm-thumb { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes mascot-shake { 0%,100% { transform: none; } 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } }
+.dgs-intro-link { border: 0; background: none; color: var(--blue); font-weight: 800; padding: 0; text-decoration: underline; }

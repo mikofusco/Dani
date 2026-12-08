@@ -103,7 +103,7 @@
       const f = await T.translate(text, lang, { autoDetect: c.autoDetect, native: c.nativeLang });
       if (my !== token) return;
       if (!f) {
-        shell.owl("sad", "Hmm, I couldn't reach the translator. Check your connection and try again.");
+        shell.owl("confused", "Hmm, I couldn't reach the translator. Check your connection and try again.");
         main.innerHTML = `<div class="dv-original">${esc(text)}</div>`;
         const retry = el("button", "dg-btn", "Try again");
         retry.onclick = () => show(text, { force: true });
@@ -134,8 +134,8 @@
       const shown = meaning, from = f.reversed ? f.word : f.en;
       const isTranslit = !/[a-z]/i.test(f.word);
       const expanded = c.density === "expanded";
-      shell.owl(f.reversed || f.same ? "surprised" : "idle", f.reversed ? `That's ${LN}! “${esc(f.word)}” means “${esc(meaning)}”.`
-        : f.same ? `“${esc(f.en)}” is the same word in ${LN}!` : "", 1400);
+      shell.owl(f.reversed || f.same ? "surprised" : "idle", f.reversed ? `Ooh, you're already reading ${LN}! “${esc(f.word)}” means “${esc(meaning)}”.`
+        : f.same ? `“${esc(f.en)}” is the same in ${LN}. Free word. You're welcome.` : "", 1400);
 
       // Section availability (each can be switched off in Settings › Learning).
       const exs = (f.examplesEn || []).filter((e) => e.toLowerCase() !== (f.exampleEn || "").toLowerCase().replace(/\.$/, "")).slice(0, 2);
@@ -194,7 +194,7 @@
         b.setAttribute("aria-pressed", String(now));
         b.textContent = now ? "★ Saved" : "☆ Save";
         if (now) SND.play("tick");
-        shell.owl(now ? "snack" : "idle", now ? "Saved to your words 🍌" : "Removed from your words.", 1800);
+        shell.owl(now ? "snack" : "shrug", now ? "Saved. I'll keep it safe, right next to my bananas 🍌" : "Removed. It had a good run.", 1800);
       };
 
       // Sections fill in the first time they're opened.
@@ -298,7 +298,7 @@
             const now = shell.state;
             if (before < now.dailyGoal && now.today.xp >= now.dailyGoal) {
               setTimeout(() => SND.play("celebrate"), 1200);
-              setTimeout(() => shell.owl("celebrate", `Daily goal reached! 🔥 ${now.streak} day streak!`), 1200);
+              setTimeout(() => shell.owl("celebrate", `Daily goal done! 🔥 ${now.streak} day streak. Duo who?`), 1200);
             }
           },
           onExit: () => render(f),

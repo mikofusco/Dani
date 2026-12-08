@@ -2,6 +2,8 @@
 // Flat vector art (crisp at any size). Moods:
 //   idle (standing, smiling) · think (curious, one brow up) · surprised · cheer (waving)
 //   sad (droopy) · celebrate (both arms up) · snack (eating a banana, eyes closed: used when saving words)
+//   wave (hello) · confused (scratching his head) · shrug · point (at the thing he's explaining)
+//   thumbs (thumbs-up, with a wink) · meh (playfully unimpressed: "I won't tell Duo")
 (function () {
   const NAME = "Bongo";
   const C = {
@@ -17,6 +19,7 @@
   const POSE = {
     idle: [0, 0], think: [0, 0], surprised: [25, 25], cheer: [0, 140],
     sad: [-8, -8], celebrate: [140, 140], snack: [-40, -40],
+    wave: [0, 140], confused: [0, 122], shrug: [38, 38], point: [0, 120], thumbs: [0, 140], meh: [-14, -14],
   };
 
   function arm(side, angle) {
@@ -57,7 +60,32 @@
     const id = `dg-eyes-${++uid}`;
     const clip = `<clipPath id="${id}"><circle cx="${EYES.l}" cy="${EYES.y}" r="10.5"/><circle cx="${EYES.r}" cy="${EYES.y}" r="10.5"/></clipPath>`;
     const lid = (d) => `<path d="${d}" fill="${C.face}" clip-path="url(#${id})"/>`;
+    const halfLids = (y = 40) => `${clip}${lid(`M34 ${y} Q47 ${y - 3} 60 ${y} L60 26 L34 26 Z`)}${lid(`M60 ${y} Q73 ${y - 3} 86 ${y} L86 26 L60 26 Z`)}`;
     switch (mood) {
+      case "wave":
+        return `${eyeWhites()}${pupils(1, 1)}${blinkLids()}${nose}${openMouth(6)}`;
+      case "confused":
+        return `${eyeWhites()}${pupils(-2.5, -3, 5.6)}
+          <path d="M37 27 Q45 21 53 25" stroke="${C.fur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M67 29 L81 30" stroke="${C.fur}" stroke-width="2.6" stroke-linecap="round"/>
+          ${nose}<path d="M52 62 Q56 59 60 62 Q64 65 68 62" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      case "shrug":
+        return `${eyeWhites()}${pupils(0, 1, 5.6)}${halfLids(37)}
+          <path d="M38 26 Q46 21 54 25" stroke="${C.fur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M66 25 Q74 21 82 26" stroke="${C.fur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          ${nose}<path d="M53 62 Q60 63.5 67 60.5" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      case "point":
+        return `${eyeWhites()}${pupils(4, 0, 5.8)}${blinkLids()}${nose}${smile}`;
+      case "thumbs":
+        return `<circle cx="${EYES.r}" cy="${EYES.y}" r="10.5" fill="${C.eye}"/>
+          <circle cx="${EYES.r + 1}" cy="${EYES.y + 1}" r="6" fill="${C.pupil}"/><circle cx="${EYES.r + 3.4}" cy="${EYES.y - 1.5}" r="2.2" fill="#fff"/>
+          <path d="M40 44 Q47 38 54 44" stroke="${C.pupil}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          ${nose}${openMouth(8)}`;
+      case "meh":
+        return `${eyeWhites()}${pupils(0, 2.5, 5.6)}${halfLids(41)}
+          <path d="M39 31 L54 30" stroke="${C.fur}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M66 29 Q74 25 81 28" stroke="${C.fur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          ${nose}<path d="M53 62.5 L64 62.5 Q67 62.5 68 60.5" stroke="${C.fur}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       case "cheer":
       case "celebrate":
         return `${eyeWhites()}${pupils(0, 1)}${nose}${openMouth(mood === "celebrate" ? 11 : 9)}`;
@@ -109,6 +137,8 @@
       </g>
       ${arm("l", al)}${arm("r", ar)}
       ${mood === "snack" ? banana : ""}
+      ${mood === "thumbs" ? `<g class="mascot-thumb"><rect x="96.5" y="20" width="6" height="12" rx="3" fill="${C.face}" stroke="${C.faceDark}" stroke-width="1"/></g>` : ""}
+      ${mood === "point" ? `<g class="mascot-finger"><rect x="108.8" y="30.8" width="12" height="5.4" rx="2.7" fill="${C.face}" stroke="${C.faceDark}" stroke-width="1" transform="rotate(-46 114.8 33.5)"/></g>` : ""}
     </svg>`;
   }
 
@@ -146,7 +176,7 @@
       el.className = "mascot";
       void el.offsetWidth; // restart animations, even for the same mood twice in a row
       el.className = `mascot mascot-${next}`;
-      fx.innerHTML = next === "sad" ? `<i class="mascot-drop"></i>` : "";
+      fx.innerHTML = next === "sad" ? `<i class="mascot-drop"></i>` : next === "confused" ? `<i class="mascot-q">?</i>` : "";
       if (next === "cheer" || next === "snack") sparkles(7);
       if (next === "celebrate") sparkles(11);
       mood = next;

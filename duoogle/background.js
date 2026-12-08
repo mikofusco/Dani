@@ -65,11 +65,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === "clearSynced") { chrome.storage.sync.clear().then(() => reply({ ok: true }), () => reply({ ok: false })); return true; }
   if (msg.type === "syncNow") { pushNow().then(() => reply({ ok: true })); return true; }
   if (msg.type === "openOptions") { chrome.runtime.openOptionsPage(); reply({ ok: true }); }
+  if (msg.type === "openIntro") { chrome.tabs.create({ url: chrome.runtime.getURL("onboarding/onboarding.html" + (msg.replay ? "#replay" : "")) }); reply({ ok: true }); }
 });
 
-chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === "install") chrome.tabs.create({ url: "https://www.google.com/search?q=good+morning" });
-  pullNow();
+// First install: Bongo's introduction, unless this browser account already finished it on another device.
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  await pullNow();
+  if (reason !== "install") return;
+  const st = await ST.load();
+  chrome.tabs.create({ url: st.onboarding.done || st.onboarding.skipped
+    ? "https://www.google.com/search?q=good+morning" : chrome.runtime.getURL("onboarding/onboarding.html") });
 });
 
 // ---------- One profile on every device ----------

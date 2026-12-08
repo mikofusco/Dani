@@ -396,6 +396,15 @@
     return null;
   }
 
+  // ---------- Bongo's reactions: friendly, a little sarcastic, a little competitive with Duo ----------
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
+  const RIGHT = ["Nice! Duo would never believe this.", "Correct. See? No app required.", "Look at you go.", "Yes! I'm telling Duo about this one.",
+    "Nailed it. I'll pretend I'm not impressed.", "Correct! Somewhere, an owl just felt a disturbance."];
+  const RIGHT_LATER = ["Got there! That still counts.", "Second time's the charm.", "Yes! Persistence. Duo would be proud. Or jealous."];
+  const WRONG = (a) => pickLine([`Oof. It's “${a}”. I won't tell Duo.`, `Nope, it's “${a}”. We'll pretend that didn't happen.`,
+    `It's “${a}”. Happens to the best of us.`, `Close-ish. It's “${a}”. Next one's yours.`]);
+  const MISS = ["Ooh, so close. One more try.", "Not quite. I believe in you. Mostly.", "Hmm, no. Give it another go."];
+
   // ---------- The card ----------
   // opts: { f, pool, lang, level, types, session (questions per round), owl(mood, text, holdMs), onResult(ok, xp, firstTry, type) }
   function mount(box, opts) {
@@ -423,7 +432,7 @@
       n++;
       current = q;
       render(q);
-      if (announce) opts.owl("think", `New challenge: ${q.label.toLowerCase()}! You've got this.`, 2200);
+      if (announce) opts.owl("think", `New one: ${q.label.toLowerCase()}. No pressure. Some pressure.`, 2200);
     }
 
     function render(q) {
@@ -468,10 +477,10 @@
         submit.onclick = () => load(q.type, false);
         SND && SND.play(ok ? "correct" : "wrong");
         if (ok) {
-          opts.owl("cheer", msg || `Yes! ${tries === 0 ? "First try!" : "You got there!"} +${xp} XP 🎉`);
+          opts.owl("cheer", msg || `${pickLine(tries === 0 ? RIGHT : RIGHT_LATER)} +${xp} XP`);
           setTimeout(() => opts.owl("celebrate", null, 1400), 950);
         } else {
-          opts.owl("sad", `No worries! It's “${esc(q.answer)}”. Try the next one!`);
+          opts.owl("meh", esc(WRONG(q.answer)));
         }
         await opts.onResult(ok, xp, tries === 0, q.type, f);
       };
@@ -481,7 +490,7 @@
         if (tries >= mistakeLimit) return finish(false);
         fb.className = "dq-feedback bad";
         fb.innerHTML = `<b>Not quite.</b> ${msg || "Try again!"}`;
-        opts.owl("sad", "Ooh, so close! Give it another try.", 1600);
+        opts.owl("meh", pickLine(MISS), 1600);
         card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
       };
 
@@ -568,7 +577,7 @@
               [a.b, c.b].forEach((x) => { x.classList.add("is-wrong"); setTimeout(() => x.classList.remove("is-wrong"), 450); });
               tries = Math.min(tries + 1, 1); // a mismatch halves the XP but never ends the round
               SND && SND.play("wrong");
-              opts.owl("sad", "Not a match. Try a different pair!", 1400);
+              opts.owl("meh", "Not a match. Those two have never even met.", 1400);
             }
           };
           return b;
@@ -587,7 +596,8 @@
           <div class="dq-summary-sub">+${earned} XP this round</div>
           <button class="dg-btn dq-again">Practice again</button></div>`;
       card.querySelector(".dq-again").onclick = () => { n = 0; right = 0; earned = 0; load(null, false); };
-      if (pct === 1) opts.owl("celebrate", `Perfect round! ${right}/${total} 🎉`, 1600);
+      if (pct === 1) opts.owl("celebrate", `Perfect round! ${right}/${total}. Duo who?`, 1600);
+      else opts.owl(pct >= 0.6 ? "thumbs" : "shrug", pct >= 0.6 ? `${right}/${total}. Not bad at all.` : `${right}/${total}. We'll call it a warm-up.`, 1600);
     }
 
     function slowSpeak(text) {

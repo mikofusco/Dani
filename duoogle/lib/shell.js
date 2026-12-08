@@ -337,7 +337,7 @@
     function celebrate(list) {
       if (!list.length || !cfg().achievementAnimations) return;
       const a = list[0];
-      showToast(`<b>🏆 Achievement unlocked!</b><span>${a.icon} ${esc(a.title)} · ${esc(a.desc)}</span>`, 4000, "is-award");
+      showToast(`<b>🏆 Achievement unlocked! Don't let it go to your head.</b><span>${a.icon} ${esc(a.title)} · ${esc(a.desc)}</span>`, 4000, "is-award");
       setTimeout(() => { SND.play("celebrate"); owl("celebrate", null, 1800); }, 600);
     }
 
@@ -364,14 +364,22 @@
       if (fresh.length && cfg().achievementAnimations) celebrate(fresh);
       else if (gained > 0 && cfg().xpNotifications) {
         const goal = xpBefore < state.dailyGoal && state.today.xp >= state.dailyGoal;
-        showToast(`<b>+${gained} XP</b>${goal ? `<span>Daily goal reached! 🔥 ${state.streak} day streak</span>` : ""}`, goal ? 3200 : 1600, "is-xp");
+        showToast(`<b>+${gained} XP</b>${goal ? `<span>Daily goal done! 🔥 ${state.streak} day streak. Duo who?</span>` : ""}`, goal ? 3200 : 1600, "is-xp");
       }
       return state;
     }
 
     function streakReminder() {
+      const o = state.onboarding;
+      if (!o.done && !o.skipped && !sessionStorage.getItem("duoogle-intro-hint")) {
+        try { sessionStorage.setItem("duoogle-intro-hint", "1"); } catch {}
+        owl("wave", `Hi, I'm ${M.NAME}. Duo sent me. <button class="dgs-intro-link">Take the 1-minute intro</button>`);
+        const b = status.querySelector(".dgs-intro-link");
+        if (b) b.onclick = () => self.DUOOGLE_QUIZ.send({ type: "openIntro" });
+        return;
+      }
       if (!cfg().streakReminders || state.streak < 1 || state.today.xp > 0) return;
-      owl("idle", `🔥 Keep your ${state.streak}-day streak: answer one question today.`);
+      owl("meh", `🔥 Your ${state.streak}-day streak is getting nervous. One question keeps it alive.`);
     }
 
     // Changes from other tabs, the popup, the settings page or another device (via sync).

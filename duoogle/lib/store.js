@@ -24,6 +24,7 @@
     removed: {},      // saved words deleted on some device: { "fr:beautiful": timestamp } (so sync doesn't bring them back)
     otherSites: true, // (old setting, kept for compatibility; see settings.sites.web)
     settings: null,   // filled from SETTINGS_DEFAULTS
+    onboarding: { step: 0, done: false, skipped: false, at: 0 }, // Bongo's first-time introduction
     updatedAt: 0,
   };
 
@@ -111,6 +112,9 @@
     const state = Object.assign(structuredClone(DEFAULTS), s || {});
     state.quiz = Object.assign({ answered: 0, correct: 0, byType: {} }, state.quiz);
     state.settings = normalizeSettings(s && s.settings, state);
+    // People who used Duoogle before the introduction existed have clearly met Bongo already.
+    const veteran = s && !s.onboarding && ((s.history && s.history.length) || s.xpTotal);
+    state.onboarding = Object.assign({ step: 0, done: !!veteran, skipped: false, at: 0 }, s && s.onboarding);
     const today = dayStr();
     if (state.today.day !== today) state.today = { day: today, xp: 0, correct: 0, answered: 0, lessons: 0 };
     // A streak is broken if no lesson was done today or yesterday.

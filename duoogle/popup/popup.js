@@ -48,7 +48,7 @@
   $("gear").onclick = () => Q.send({ type: "openOptions" });
   $("goal").onclick = () => showTab("vocab");
 
-  function draw() {
+  let draw = function () {
     const pct = state.today.xp / state.dailyGoal;
     $("lang").value = state.lang;
     applyLook();
@@ -58,7 +58,7 @@
     const mine = state.saved.filter((w) => w.lang === state.lang);
     $("practice").textContent = mine.length ? `Practice saved words (${mine.length})` : "Practice now";
     if (vocabUi && tab === "vocab" && !vocabUi.practicing) vocabUi.render();
-  }
+  };
 
   // ---------- Quick translate ----------
   $("tform").onsubmit = async (e) => {
@@ -113,6 +113,18 @@
   // Progress made in another tab or on another device shows up here right away.
   chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c[S.KEY] && c[S.KEY].newValue) { state = S.normalize(c[S.KEY].newValue); S.applyPrefs(state); draw(); } });
   $("lang").onchange = (e) => update((s) => { s.lang = e.target.value; });
+
+  // First time here? Offer Bongo's introduction (never forced; ✕ dismisses it on every device).
+  function drawIntro() {
+    const o = state.onboarding;
+    $("intro").hidden = o.done || o.skipped;
+    if (o.step > 0) { $("introTitle").textContent = `Finish Bongo's intro (step ${o.step + 1} of 7)`; $("introSub").textContent = "He saved your spot. Of course he did."; $("introGo").textContent = "Continue"; }
+  }
+  $("introOwl").innerHTML = M.svg("wave", 40);
+  $("introGo").onclick = () => Q.send({ type: "openIntro" });
+  $("introX").onclick = async () => { await update((s) => { s.onboarding.skipped = true; }); drawIntro(); };
+  const baseDraw = draw;
+  draw = () => { baseDraw(); drawIntro(); };
 
   showTab("learn");
   draw();

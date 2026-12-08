@@ -29,3 +29,9 @@ body.dark { background: #202124; }
 .p-err { color: var(--red); margin: 0; }
 .p-hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
 kbd { font: inherit; font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 4px; }
+.p-intro { display: flex; align-items: center; gap: 10px; background: var(--green-light); border: 2px solid var(--green); border-radius: 16px; padding: 8px 8px 8px 10px; margin-bottom: 12px; }
+.p-intro[hidden] { display: none; }
+.p-intro-owl { line-height: 0; flex: none; }
+.p-intro > div { flex: 1; display: grid; font-size: 13px; }
+.p-intro small { color: var(--muted); }
+.p-intro .dg-btn { padding: 8px 12px; font-size: 12px; }

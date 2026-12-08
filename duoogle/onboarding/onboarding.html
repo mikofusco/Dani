@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Welcome to Duoogle</title>
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="dg-root ob" id="app" data-step="welcome">
+    <header class="ob-top">
+      <div class="ob-brand" id="logo" aria-label="Duoogle"></div>
+      <div class="ob-progress" role="progressbar" aria-label="Introduction progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"><i id="bar"></i></div>
+      <span class="ob-count" id="count">1 / 7</span>
+      <button class="ob-skip" id="skip">Skip intro</button>
+    </header>
+
+    <main class="ob-main" id="main">
+      <section class="ob-buddy">
+        <div class="ob-bongo" id="bongo"></div>
+        <div class="ob-bubble" id="bubble" aria-live="polite"></div>
+      </section>
+      <section class="ob-stage" id="stage" aria-live="polite"></section>
+    </main>
+
+    <footer class="ob-foot">
+      <button class="ob-back" id="back">← Back</button>
+      <div class="ob-dots" id="dots" aria-hidden="true"></div>
+      <button class="dg-btn ob-next" id="next">Next</button>
+    </footer>
+  </div>
+
+  <script src="../data/vocab.js"></script>
+  <script src="../lib/language.js"></script>
+  <script src="../lib/mascot.js"></script>
+  <script src="../lib/store.js"></script>
+  <script src="../lib/engine.js"></script>
+  <script src="../lib/sound.js"></script>
+  <script src="../lib/lesson-ui.js"></script>
+  <script src="../lib/quiz.js"></script>
+  <script src="../lib/questions.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

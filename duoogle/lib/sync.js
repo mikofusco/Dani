@@ -22,7 +22,7 @@
       learned: st.learned, stats: Object.fromEntries(statKeys.map((k) => [k, st.stats[k]])), saved, removed,
       history: st.history.slice(0, keepHist), totalCorrect: st.totalCorrect, totalAnswered: st.totalAnswered,
       quiz: st.quiz, achievements: st.achievements, sites: st.sites, langsUsed: st.langsUsed, updatedAt: st.updatedAt,
-      settings: st.settings, resetAt: st.resetAt || 0,
+      settings: st.settings, resetAt: st.resetAt || 0, onboarding: st.onboarding,
     };
   }
 
@@ -59,6 +59,9 @@
     if (resetB > resetA && (A.updatedAt || 0) < resetB) return S.normalize(structuredClone(B));
     if (resetA > resetB && (B.updatedAt || 0) < resetA) return S.normalize(structuredClone(A));
     for (const k of ["xpTotal", "totalCorrect", "totalAnswered"]) m[k] = Math.max(A[k] || 0, B[k] || 0);
+    // The introduction counts as seen once any device has finished or skipped it.
+    m.onboarding = { step: Math.max(A.onboarding.step, B.onboarding.step), done: A.onboarding.done || B.onboarding.done,
+      skipped: A.onboarding.skipped || B.onboarding.skipped, at: Math.max(A.onboarding.at, B.onboarding.at) };
     if ((B.lastLessonDay || "") > (A.lastLessonDay || "")) { m.lastLessonDay = B.lastLessonDay; m.streak = B.streak; }
     else if (B.lastLessonDay === A.lastLessonDay) m.streak = Math.max(A.streak, B.streak);
     m.today = A.today.day === B.today.day ? (B.today.xp > A.today.xp ? B.today : A.today) : (B.today.day > A.today.day ? B.today : A.today);

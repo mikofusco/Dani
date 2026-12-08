@@ -24,6 +24,12 @@
     </nav>
 
     <section id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+      <div class="p-intro" id="intro" hidden>
+        <span class="p-intro-owl" id="introOwl"></span>
+        <div><b id="introTitle">New here? Bongo has a 1-minute intro.</b><small id="introSub">Duo sent him. It's a long story.</small></div>
+        <button class="dg-btn" id="introGo">Start</button>
+        <button class="dg-icon-btn" id="introX" title="Not now" aria-label="Dismiss the introduction">✕</button>
+      </div>
       <form class="p-translate" id="tform" autocomplete="off">
         <label for="tinput" class="dg-section">Translate anything</label>
         <div class="p-trow"><input id="tinput" type="text" placeholder="Type a word or phrase…" maxlength="250" spellcheck="false"><button class="dg-btn" id="tgo">Go</button></div>
