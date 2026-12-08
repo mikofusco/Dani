@@ -39,7 +39,7 @@
 
   async function start() {
     const shell = await self.DUOOGLE_SHELL.create({
-      site: "maps", side: "right", dock: false, defaultOpen: false,
+      site: "maps", fixedSide: "right", dock: false, defaultOpen: false,
       inset: { top: 72, right: 64, bottom: 24 },
       fab: { left: "12px", top: "42%" },
       onLangChange: () => view.refresh(),

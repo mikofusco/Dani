@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Duoogle",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Learn a language wherever you browse: translate what you search, highlight in Google Docs, explore in Google Maps or read on any site, then practice with quick quizzes. Works on desktop, tablet and mobile.",
   "icons": {
     "16": "icons/icon16.png",
@@ -48,6 +48,8 @@
         "lib/quiz.js",
         "lib/questions.js",
         "lib/translator.js",
+        "lib/vocab-ui.js",
+        "lib/settings-ui.js",
         "lib/shell.js",
         "lib/learn-view.js",
         "content/search.js"
@@ -69,6 +71,8 @@
         "lib/quiz.js",
         "lib/questions.js",
         "lib/translator.js",
+        "lib/vocab-ui.js",
+        "lib/settings-ui.js",
         "lib/shell.js",
         "lib/learn-view.js",
         "content/docs.js"
@@ -96,6 +100,8 @@
         "lib/quiz.js",
         "lib/questions.js",
         "lib/translator.js",
+        "lib/vocab-ui.js",
+        "lib/settings-ui.js",
         "lib/shell.js",
         "lib/learn-view.js",
         "content/maps.js"
@@ -126,6 +132,8 @@
         "lib/quiz.js",
         "lib/questions.js",
         "lib/translator.js",
+        "lib/vocab-ui.js",
+        "lib/settings-ui.js",
         "lib/shell.js",
         "lib/learn-view.js",
         "content/web.js"
@@ -144,5 +152,9 @@
         "https://*/*"
       ]
     }
-  ]
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
 }

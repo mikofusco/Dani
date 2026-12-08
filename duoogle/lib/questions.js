@@ -365,17 +365,21 @@
   const sigOf = (type, q) => [type, fold(q.answer), q.prompt, (q.options || []).map((o) => fold(o.label)).sort().join(","),
     (q.pairs || []).map((p) => fold(p.word)).sort().join(",")].join("|");
 
-  async function next(f, pool, lang, level, avoid) {
+  // types: the formats the learner switched on in Settings (all 15 by default). If none of them fits
+  // this word, the simplest formats that always work are used instead.
+  async function next(f, pool, lang, level, avoid, types) {
     const ctx = { f, pool, lang, level, LN: LG.LANGS[lang].name };
+    const allowed = types && types.length ? new Set(types) : null;
     const recent = recentTypes();
     const key = lang + ":" + fold(f.en);
     const seen = seenSigs.get(key) || new Set();
     seenSigs.set(key, seen);
     const rank = (t) => { const i = recent.indexOf(t); return i < 0 ? 99 : i; };
-    const order = E.shuffle(Object.keys(G)).sort((a, b) => rank(b) - rank(a));
+    const order = E.shuffle(Object.keys(G).filter((t) => !allowed || allowed.has(t))).sort((a, b) => rank(b) - rank(a));
     const tries = order.filter((t) => t !== recent[0] && t !== avoid).concat(order.filter((t) => t === recent[0] || t === avoid));
-    for (let pass = 0; pass < 2; pass++) {
-      for (const type of tries) {
+    const fallback = ["choice", "reverse", "translation"].filter((t) => !tries.includes(t));
+    for (let pass = 0; pass < 3; pass++) {
+      for (const type of pass < 2 ? tries : fallback) {
         let q = null;
         try { q = await G[type](ctx); } catch { q = null; }
         if (!q) continue;
@@ -387,17 +391,19 @@
         return { ...q, type, icon: TYPES[type][0], label: TYPES[type][1], xp };
       }
       // Every possible question for this word has been shown: start a fresh round.
-      seen.clear();
+      if (pass === 0) seen.clear();
     }
     return null;
   }
 
   // ---------- The card ----------
-  // opts: { f, pool, lang, level, owl(mood, text, holdMs), onResult(ok, xp, firstTry), sound }
+  // opts: { f, pool, lang, level, types, session (questions per round), owl(mood, text, holdMs), onResult(ok, xp, firstTry, type) }
   function mount(box, opts) {
-    const { f, lang } = opts;
+    let { f, pool } = opts;
+    const { lang } = opts;
     const SND = self.DUOOGLE_SOUND;
-    let current = null, token = 0;
+    const total = Math.max(1, opts.session || 5);
+    let current = null, token = 0, n = 0, right = 0, earned = 0;
     box.innerHTML = "";
     const card = el("div", "dq-card");
     box.append(card);
@@ -407,10 +413,14 @@
     async function load(avoid, announce) {
       const my = ++token;
       card.classList.add("is-loading");
-      const q = await next(f, opts.pool, lang, opts.level, avoid);
+      if (n >= total) return summary();
+      // opts.pick (optional): a new word for every question, e.g. "Practice saved words".
+      if (opts.pick) { const p = await opts.pick(); if (my !== token) return; if (p) ({ f, pool } = p); }
+      const q = await next(f, pool, lang, opts.level, avoid, opts.types);
       if (my !== token) return;
       card.classList.remove("is-loading");
       if (!q) { box.innerHTML = ""; return; }
+      n++;
       current = q;
       render(q);
       if (announce) opts.owl("think", `New challenge: ${q.label.toLowerCase()}! You've got this.`, 2200);
@@ -422,6 +432,7 @@
       card.innerHTML = `
         <div class="dq-head">
           <span class="dq-type">${q.icon} ${esc(q.label)}</span>
+          ${total > 1 ? `<span class="dq-count" title="Question ${n} of ${total}">${n}/${total}</span>` : ""}
           <span class="dq-xp" title="XP for a correct answer">+${q.xp} XP</span>
           <button class="dq-refresh" title="Give me a different question" aria-label="New question">↻</button>
         </div>
@@ -435,7 +446,7 @@
         <div class="dq-foot"><button class="dg-btn dq-submit" disabled>Submit</button></div>`;
       const $ = (s) => card.querySelector(s);
       const body = $(".dq-body"), fb = $(".dq-feedback"), submit = $(".dq-submit");
-      $(".dq-refresh").onclick = () => { SND && SND.play("tick"); load(q.type, true); };
+      $(".dq-refresh").onclick = () => { SND && SND.play("tick"); n--; load(q.type, true); };
       card.querySelectorAll(".dq-say, .dq-big-audio").forEach((b) => (b.onclick = () => speak(q.audio)));
       if ($(".dq-slow")) $(".dq-slow").onclick = () => slowSpeak(q.audio);
       if (q.autoplay) setTimeout(() => speak(q.audio), 350);
@@ -451,7 +462,9 @@
         if (ok) { $(".dq-xp").textContent = `+${xp} XP ✓`; $(".dq-xp").classList.add("is-earned"); }
         $(".dq-foot").hidden = false;
         submit.disabled = false;
-        submit.textContent = "Next question →";
+        if (ok) right++;
+        earned += xp;
+        submit.textContent = n >= total ? "See results →" : "Next question →";
         submit.onclick = () => load(q.type, false);
         SND && SND.play(ok ? "correct" : "wrong");
         if (ok) {
@@ -460,7 +473,7 @@
         } else {
           opts.owl("sad", `No worries! It's “${esc(q.answer)}”. Try the next one!`);
         }
-        await opts.onResult(ok, xp, tries === 0, q.type);
+        await opts.onResult(ok, xp, tries === 0, q.type, f);
       };
       const miss = (msg) => {
         tries++;
@@ -565,6 +578,18 @@
       }
     }
 
+    // End of a round: a short summary and a way to go again.
+    function summary() {
+      card.classList.remove("is-loading");
+      const pct = right / total;
+      card.innerHTML = `<div class="dq-summary">
+          <div class="dq-summary-big">${pct === 1 ? "🎉" : pct >= 0.6 ? "👏" : "💪"} ${right}/${total} correct</div>
+          <div class="dq-summary-sub">+${earned} XP this round</div>
+          <button class="dg-btn dq-again">Practice again</button></div>`;
+      card.querySelector(".dq-again").onclick = () => { n = 0; right = 0; earned = 0; load(null, false); };
+      if (pct === 1) opts.owl("celebrate", `Perfect round! ${right}/${total} 🎉`, 1600);
+    }
+
     function slowSpeak(text) {
       if (!("speechSynthesis" in self)) return;
       const u = new SpeechSynthesisUtterance(text);
@@ -575,7 +600,7 @@
     }
 
     load(null, false);
-    return { refresh: () => load(current && current.type, true), get current() { return current; } };
+    return { refresh: () => { n = Math.max(0, n - 1); load(current && current.type, true); }, get current() { return current; } };
   }
 
   // English words from the same everyday topic (for the "Related vocabulary" list).
@@ -584,5 +609,5 @@
     return t ? E.shuffle(TOPICS[t].split(" ").filter((w) => w !== en.toLowerCase())).slice(0, n) : [];
   };
 
-  self.DUOOGLE_QUESTIONS = { TYPES, next, mount, relatedWords, generators: G };
+  self.DUOOGLE_QUESTIONS = { TYPES, next, mount, relatedWords, frenchForms, generators: G };
 })();

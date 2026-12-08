@@ -22,8 +22,58 @@
     sites: {},        // where Duoogle has been used: { search: 1, docs: 1, maps: 1, web: 1 }
     langsUsed: {},    // { fr: 1, es: 1 }
     removed: {},      // saved words deleted on some device: { "fr:beautiful": timestamp } (so sync doesn't bring them back)
-    otherSites: true, // show the selection button on other websites
+    otherSites: true, // (old setting, kept for compatibility; see settings.sites.web)
+    settings: null,   // filled from SETTINGS_DEFAULTS
     updatedAt: 0,
+  };
+
+  // Everything users can customize in Settings. Saved in the profile, so it follows them to every device.
+  const ALL_TYPES = ["translation", "reverse", "choice", "fill", "meaning", "match", "pronounce", "listen", "spell",
+    "synonym", "opposite", "usage", "grammar", "scenario", "related"];
+  const SETTINGS_DEFAULTS = {
+    // Language
+    nativeLang: "en", autoDetect: true, preferMyLanguage: false, accents: {},
+    // Learning
+    difficulty: "auto", quizFrequency: "every", autoQuiz: true, questionsPerSession: 5, questionTypes: ALL_TYPES.slice(),
+    showExamples: true, showRelated: true, showGrammar: true,
+    // Appearance
+    theme: "system", density: "standard", animations: true, floatingIcon: true, panelSide: "left", openMode: "auto",
+    // Platforms
+    sites: { search: true, docs: true, maps: true, web: true },
+    styles: { search: "panel", docs: "popup", maps: "dropdown", web: "icon" },
+    // Notifications & rewards
+    reminders: false, xpNotifications: true, streakReminders: true, achievementAnimations: true, celebrateCorrect: true,
+    // Privacy & data
+    saveActivity: true, sync: true,
+  };
+  function normalizeSettings(raw, state) {
+    const st = Object.assign(structuredClone(SETTINGS_DEFAULTS), raw || {});
+    st.sites = Object.assign({}, SETTINGS_DEFAULTS.sites, raw && raw.sites);
+    st.styles = Object.assign({}, SETTINGS_DEFAULTS.styles, raw && raw.styles);
+    st.accents = Object.assign({}, raw && raw.accents);
+    st.questionTypes = (st.questionTypes || []).filter((t) => ALL_TYPES.includes(t));
+    if (!st.questionTypes.length) st.questionTypes = ALL_TYPES.slice();
+    if (!raw && state && state.otherSites === false) st.sites.web = false;
+    return st;
+  }
+  // Apply device-side preferences: sound effects and pronunciation accents.
+  function applyPrefs(state) {
+    if (self.DUOOGLE_SOUND) self.DUOOGLE_SOUND.setEnabled(state.sound !== false);
+    const LG = self.DUOOGLE_LANG;
+    if (!LG) return;
+    for (const [code, l] of Object.entries(LG.LANGS)) {
+      if (!l.defaultTts) l.defaultTts = l.tts;
+      l.tts = (state.settings.accents || {})[code] || l.defaultTts;
+    }
+  }
+  const ACCENTS = {
+    es: [["es-ES", "Spain"], ["es-MX", "Mexico"], ["es-US", "United States"]],
+    fr: [["fr-FR", "France"], ["fr-CA", "Canada"]],
+    pt: [["pt-BR", "Brazil"], ["pt-PT", "Portugal"]],
+    "zh-CN": [["zh-CN", "Mandarin (Mainland)"], ["zh-TW", "Mandarin (Taiwan)"], ["zh-HK", "Cantonese (Hong Kong)"]],
+    de: [["de-DE", "Germany"], ["de-AT", "Austria"]],
+    nl: [["nl-NL", "Netherlands"], ["nl-BE", "Belgium"]],
+    ar: [["ar-SA", "Saudi Arabia"], ["ar-EG", "Egypt"]],
   };
 
   // Achievements: [id, emoji, title, description, test(state)]
@@ -60,6 +110,7 @@
   function normalize(s) {
     const state = Object.assign(structuredClone(DEFAULTS), s || {});
     state.quiz = Object.assign({ answered: 0, correct: 0, byType: {} }, state.quiz);
+    state.settings = normalizeSettings(s && s.settings, state);
     const today = dayStr();
     if (state.today.day !== today) state.today = { day: today, xp: 0, correct: 0, answered: 0, lessons: 0 };
     // A streak is broken if no lesson was done today or yesterday.
@@ -83,14 +134,18 @@
   }
 
   function level(state, lang = state.lang) {
+    const fixed = { beginner: 1, intermediate: 2, advanced: 3 }[state.settings && state.settings.difficulty];
+    if (fixed) return fixed;
     const n = (state.learned[lang] || []).length;
     return n < 8 ? 1 : n < 20 ? 2 : 3;
   }
 
   function recordAnswer(state, lang, en, correct) {
-    const k = `${lang}:${en}`;
-    const s = state.stats[k] || (state.stats[k] = { c: 0, w: 0 });
-    correct ? s.c++ : s.w++;
+    if (state.settings.saveActivity !== false) {
+      const k = `${lang}:${en}`;
+      const s = state.stats[k] || (state.stats[k] = { c: 0, w: 0 });
+      correct ? s.c++ : s.w++;
+    }
     state.totalAnswered++;
     state.today.answered++;
     if (correct) {
@@ -120,6 +175,19 @@
   }
   const markSite = (state, site) => { state.sites[site] = 1; };
 
+  // ---------- Privacy & data ----------
+  function clearHistory(state) { state.history = []; }
+  function deleteSaved(state) {
+    for (const w of state.saved) state.removed[`${w.lang}:${w.en}`] = Date.now();
+    state.saved = [];
+  }
+  function resetProgress(state) {
+    const keep = { lang: state.lang, dailyGoal: state.dailyGoal, sound: state.sound, settings: state.settings,
+      saved: state.saved, removed: state.removed, history: state.history };
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, structuredClone(DEFAULTS), keep, { resetAt: Date.now() });
+  }
+
   function isSaved(state, lang, en) {
     return state.saved.some((w) => w.lang === lang && w.en === en);
   }
@@ -133,12 +201,15 @@
   }
 
   function addHistory(state, item) {
+    state.langsUsed[item.lang] = 1;
+    if (state.settings.saveActivity === false) return; // "Save my learning activity" is off
     state.history = state.history.filter((h) => !(h.lang === item.lang && h.en.toLowerCase() === item.en.toLowerCase()));
     state.history.unshift({ en: item.en, lang: item.lang, word: item.word, pron: item.pron || "", at: Date.now() });
     state.history.length = Math.min(state.history.length, 60);
     state.langsUsed[item.lang] = 1;
   }
 
-  self.DUOOGLE_STORE = { KEY, DEFAULTS, ACHIEVEMENTS, checkAchievements, addHistory, load, save, update, level, recordAnswer,
+  self.DUOOGLE_STORE = { KEY, DEFAULTS, SETTINGS_DEFAULTS, ALL_TYPES, ACCENTS, normalizeSettings, applyPrefs,
+    clearHistory, deleteSaved, resetProgress, ACHIEVEMENTS, checkAchievements, addHistory, load, save, update, level, recordAnswer,
     recordQuiz, markSite, completeLesson, isSaved, toggleSaved, dayStr, normalize };
 })();

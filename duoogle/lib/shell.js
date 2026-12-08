@@ -4,7 +4,8 @@
 //   tablet   (medium or touch):     narrower overlay side panel with touch-size controls
 //   mobile   (phone, any rotation): floating Bongo button → compact preview sheet → expanded bottom sheet
 //
-// The same header, mascot, content area and progress footer are used everywhere; only the frame changes.
+// The same compact header and Learn | Vocabulary | Settings tabs are used everywhere; only the frame changes.
+// Settings (theme, layout density, panel side, open mode, floating icon, per-site on/off and style) apply live.
 (function () {
   const S = self.DUOOGLE_STORE, M = self.DUOOGLE_MASCOT, LG = self.DUOOGLE_LANG, L = self.DUOOGLE_LESSON, SND = self.DUOOGLE_SOUND;
   const { el, esc } = L;
@@ -45,10 +46,14 @@
     registerFont();
     const site = opts.site;
     let state = await S.load();
+    S.applyPrefs(state);
     const prefsAll = (await chrome.storage.local.get(UI_KEY))[UI_KEY] || {};
     const prefs = prefsAll[site] || (prefsAll[site] = {});
     const savePrefs = () => chrome.storage.local.set({ [UI_KEY]: prefsAll });
-    SND.setEnabled(state.sound !== false);
+    const cfg = () => state.settings;
+    const style = () => cfg().styles[site];
+    const enabled = () => cfg().sites[site] !== false;
+    const side = () => opts.fixedSide || cfg().panelSide || opts.side || "left";
     if (!state.sites[site]) state = await S.update((s) => { S.markSite(s, site); S.checkAchievements(s); });
 
     // ---------- DOM ----------
@@ -61,7 +66,7 @@
     link.href = chrome.runtime.getURL("lib/ui.css");
     const root = el("div", "dg-root dgs-root");
     root.dataset.site = site;
-    root.dataset.side = opts.side || "left";
+    root.dataset.side = side();
     root.dataset.state = "closed";
     root.style.visibility = "hidden"; // until the stylesheet loads
     link.onload = () => (root.style.visibility = "");
@@ -81,32 +86,53 @@
     resize.setAttribute("aria-orientation", "vertical");
     resize.setAttribute("aria-label", "Resize Duoogle panel");
 
+    // Compact header: small mascot, language, today's progress, (gear and expand on phones), close.
     const head = el("div", "dg-head dgs-head");
-    head.innerHTML = `<div class="dg-logo">${M.img(24)}<span class="dgs-logo-text">${LOGO}</span></div>`;
+    const mascot = M.create(30);
+    const logo = el("div", "dg-logo dgs-logo");
+    logo.append(mascot.el);
+    logo.insertAdjacentHTML("beforeend", `<span class="dgs-logo-text">${LOGO}</span>`);
     const sel = el("select", "dg-lang-select");
     sel.setAttribute("aria-label", "Language you're learning");
     for (const [code, l] of Object.entries(LG.LANGS)) sel.add(new Option(`${l.flag} ${l.name}`, code));
     sel.value = state.lang;
-    const stats = el("div", "dg-head-stats");
-    const sndBtn = el("button", "dg-icon-btn");
+    const stats = el("button", "dgs-stats");
+    stats.title = "Your progress";
+    const gearBtn = el("button", "dg-icon-btn dgs-gear-btn", "⚙");
+    Object.assign(gearBtn, { title: "Settings" });
+    gearBtn.setAttribute("aria-label", "Settings");
     const expandBtn = el("button", "dg-icon-btn dgs-expand-btn");
     const closeBtn = el("button", "dg-icon-btn dgs-close-btn");
-    head.append(sel, el("div", "dg-spacer"), stats, sndBtn, expandBtn, closeBtn);
+    head.append(logo, sel, el("div", "dg-spacer"), stats, gearBtn, expandBtn, closeBtn);
 
-    const owlRow = el("div", "dg-owl-row dgs-owl-row");
-    const mascot = M.create(48);
-    const owlBox = el("div", "dg-owl");
-    owlBox.append(mascot.el);
-    const bubble = el("div", "dg-bubble");
-    bubble.setAttribute("aria-live", "polite");
-    owlRow.append(owlBox, bubble);
+    // Three sections: Learn (translations and quizzes), Vocabulary (saved words and progress), Settings.
+    const tabs = el("div", "dgs-tabs");
+    tabs.setAttribute("role", "tablist");
+    const TABS = [["learn", "Learn"], ["vocab", "Vocabulary"], ["settings", "Settings"]];
+    for (const [id, label] of TABS) {
+      const b = el("button", `dgs-tabbtn dgs-tab-${id}`, label);
+      Object.assign(b, { id: `dgs-t-${id}` });
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-controls", `dgs-p-${id}`);
+      b.onclick = () => showTab(id);
+      tabs.append(b);
+    }
+    const status = el("div", "dgs-status");
+    status.setAttribute("aria-live", "polite");
+    status.hidden = true;
     const content = el("div", "dgs-content");
-    const body = el("div", "dgs-body");
-    content.append(body);
-    const foot = el("div", "dg-progress dgs-foot");
+    const body = el("div", "dgs-body dgs-pane");
+    const vocabPane = el("div", "dgs-pane dgs-vocab");
+    const settingsPane = el("div", "dgs-pane dgs-settings");
+    [["learn", body], ["vocab", vocabPane], ["settings", settingsPane]].forEach(([id, p]) => {
+      p.id = `dgs-p-${id}`;
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", `dgs-t-${id}`);
+    });
+    content.append(body, vocabPane, settingsPane);
     const toast = el("div", "dgs-toast");
     toast.setAttribute("role", "status");
-    frame.append(grip, resize, head, owlRow, content, foot, toast);
+    frame.append(grip, resize, head, tabs, status, content, toast);
 
     const tab = el("button", "dgs-tab", `${M.img(34)}<span class="dgs-tab-label">Duoogle</span><span class="dgs-badge" hidden></span>`);
     tab.setAttribute("aria-controls", "dgs-frame");
@@ -118,18 +144,31 @@
     selBtn.hidden = true;
     root.append(frame, tab, fab, selBtn);
 
-    const inset = opts.inset || {};
-    frame.style.setProperty("--dgs-top", (inset.top || 0) + "px");
-    frame.style.setProperty("--dgs-bottom", (inset.bottom || 0) + "px");
-    frame.style.setProperty("--dgs-edge", (inset.right || inset.left || 0) + "px");
-    if (inset.top || inset.bottom || inset.right || inset.left) root.classList.add("dgs-floating");
     if (opts.launcher === false) root.classList.add("dgs-quiet"); // no Bongo tab until the user first opens Duoogle here
 
-    // Dark pages get the dark theme.
+    // ---------- Settings that change the look ----------
     const solid = [document.body, document.documentElement].filter(Boolean)
       .map((n) => (getComputedStyle(n).backgroundColor.match(/[\d.]+/g) || []).map(Number))
       .find((c) => c.length >= 3 && (c.length < 4 || c[3] > 0));
-    if (solid && (solid[0] + solid[1] + solid[2]) / 3 < 100) root.classList.add("dark");
+    const darkPage = !!(solid && (solid[0] + solid[1] + solid[2]) / 3 < 100);
+    const darkOS = matchMedia("(prefers-color-scheme: dark)");
+    function applySettings() {
+      const c = cfg();
+      // System: follow the device's dark mode, or the page's own dark background.
+      root.classList.toggle("dark", c.theme === "dark" || (c.theme === "system" && (darkOS.matches || darkPage)));
+      root.dataset.density = c.density;
+      root.classList.toggle("dg-still", !c.animations);
+      root.classList.toggle("dgs-noicon", !c.floatingIcon);
+      root.dataset.side = side();
+      // Google Maps "dropdown" floats below the search box; "panel" is a full-height side panel.
+      const inset = opts.inset && !(site === "maps" && style() === "panel") ? opts.inset : {};
+      frame.style.setProperty("--dgs-top", (inset.top || 0) + "px");
+      frame.style.setProperty("--dgs-bottom", (inset.bottom || 0) + "px");
+      frame.style.setProperty("--dgs-edge", (inset.right || inset.left || 0) + "px");
+      root.classList.toggle("dgs-floating", !!(inset.top || inset.bottom || inset.right || inset.left));
+      host.style.display = enabled() ? "" : "none";
+    }
+    darkOS.addEventListener("change", applySettings);
 
     // ---------- Layout & state ----------
     let layout = detectLayout();
@@ -144,7 +183,7 @@
 
     function applyDock() {
       const html = document.documentElement;
-      const dock = opts.dock && layout === "desktop" && root.dataset.state === "open" && opts.side !== "right" && innerWidth - width() >= 900;
+      const dock = opts.dock && enabled() && layout === "desktop" && root.dataset.state === "open" && side() === "left" && innerWidth - width() >= 900;
       html.classList.toggle("duoogle-docked", !!dock);
       html.style.setProperty("--duoogle-dock", dock ? width() + "px" : "0px");
     }
@@ -171,17 +210,16 @@
       expandBtn.textContent = st === "open" ? "▾" : "▴";
       expandBtn.title = st === "open" ? "Show less" : "Show quiz, examples & more";
       expandBtn.setAttribute("aria-label", expandBtn.title);
-      closeBtn.textContent = mobile ? "✕" : opts.side === "right" ? "»" : "«";
-      closeBtn.title = mobile ? "Minimize to Bongo (your word stays here)" : "Collapse panel (Esc)";
+      closeBtn.textContent = mobile ? "✕" : side() === "right" ? "»" : "«";
+      closeBtn.title = mobile ? `Minimize to ${M.NAME} (your word stays here)` : "Collapse panel (Esc)";
       closeBtn.setAttribute("aria-label", closeBtn.title);
-      sndBtn.textContent = state.sound === false ? "🔇" : "🔔";
-      sndBtn.title = "Sound effects on/off";
-      sndBtn.setAttribute("aria-label", sndBtn.title);
+      gearBtn.hidden = !mobile;
     }
 
     // states: closed | preview (mobile only) | open
     function setState(next, { remember = true, focus = false } = {}) {
       if (layout !== "mobile" && next === "preview") next = "open";
+      if (!enabled()) next = "closed";
       root.dataset.state = next;
       if (next !== "closed") root.classList.remove("dgs-quiet");
       if (remember) {
@@ -197,7 +235,9 @@
     }
 
     const isOpen = () => root.dataset.state !== "closed";
-    const remembered = () => layout === "mobile" ? (prefs.sheet ? (prefs.sheet === "min" ? "closed" : "preview") : opts.defaultOpen === false ? "closed" : "preview")
+    // "When I ask" (or Search set to icon only) never opens the panel by itself.
+    const manual = () => cfg().openMode === "manual" || (site === "search" && style() === "icon");
+    const remembered = () => manual() ? "closed" : layout === "mobile" ? (prefs.sheet ? (prefs.sheet === "min" ? "closed" : "preview") : opts.defaultOpen === false ? "closed" : "preview")
       : (prefs.open ?? opts.defaultOpen ?? true) ? "open" : "closed";
 
     // ---------- Controls ----------
@@ -205,12 +245,8 @@
     fab.onclick = () => setState("preview", { focus: lastKeyboard });
     closeBtn.onclick = () => setState("closed");
     expandBtn.onclick = () => setState(root.dataset.state === "open" ? "preview" : "open", { remember: false });
-    sndBtn.onclick = async () => {
-      await update((s) => { s.sound = s.sound === false; });
-      SND.setEnabled(state.sound !== false);
-      updateButtons();
-      if (state.sound !== false) SND.play("correct");
-    };
+    gearBtn.onclick = () => { showTab(activeTab === "settings" ? "learn" : "settings"); setState("open", { remember: false }); };
+    stats.onclick = () => { showTab("vocab"); if (layout === "mobile") setState("open", { remember: false }); };
     sel.onchange = async () => {
       await update((s) => { s.lang = sel.value; });
       opts.onLangChange && opts.onLangChange(sel.value);
@@ -228,7 +264,7 @@
     resize.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       resize.setPointerCapture(e.pointerId);
-      const startX = e.clientX, startW = width(), dir = opts.side === "right" ? -1 : 1;
+      const startX = e.clientX, startW = width(), dir = side() === "right" ? -1 : 1;
       root.classList.add("is-resizing");
       const move = (ev) => setWidth(startW + (ev.clientX - startX) * dir, false);
       const up = () => { resize.removeEventListener("pointermove", move); root.classList.remove("is-resizing"); savePrefs(); applyDock(); };
@@ -237,7 +273,7 @@
       resize.addEventListener("pointercancel", up, { once: true });
     });
     resize.addEventListener("keydown", (e) => {
-      const step = (e.key === "ArrowRight" ? 20 : e.key === "ArrowLeft" ? -20 : 0) * (opts.side === "right" ? -1 : 1);
+      const step = (e.key === "ArrowRight" ? 20 : e.key === "ArrowLeft" ? -20 : 0) * (side() === "right" ? -1 : 1);
       if (step) { e.preventDefault(); setWidth(width() + step, true); }
     });
     function setWidth(w, save) {
@@ -276,62 +312,120 @@
     addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { const before = layout; applyLayout(); if (before !== layout) { setState(isOpen() ? (layout === "mobile" ? "preview" : "open") : "closed", { remember: false }); api.onLayout && api.onLayout(layout); } }, 120); });
     if (screen.orientation) screen.orientation.addEventListener("change", () => setTimeout(applyLayout, 200));
 
-    // ---------- Progress ----------
+    // ---------- Progress (small, in the header) ----------
     function ring() {
       const pct = Math.min(1, state.today.xp / state.dailyGoal), r = 9, c = 2 * Math.PI * r;
-      return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${r}" stroke="#E5E5E5" stroke-width="4" fill="none"/>
+      return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${r}" stroke="var(--dg-track,#E5E5E5)" stroke-width="4" fill="none"/>
         <circle cx="12" cy="12" r="${r}" stroke="${pct >= 1 ? "#FFC800" : "#58CC02"}" stroke-width="4" fill="none" stroke-linecap="round"
         stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 12 12)"/></svg>`;
     }
     function refreshStats() {
-      stats.innerHTML = `<div class="dg-mini-ring" title="Today's XP goal">${ring()}<span>${state.today.xp}/${state.dailyGoal} XP</span></div>
-        <div class="dg-mini-ring" title="Day streak">🔥 ${state.streak}</div>`;
-      const lang = api.lang();
-      const learned = (state.learned[lang] || []).length;
-      const ach = Object.keys(state.achievements).length;
-      foot.innerHTML = `<span title="Day streak">🔥 <b>${state.streak}</b></span>
-        <div class="dg-track" title="Today's XP goal: ${state.today.xp}/${state.dailyGoal}" role="progressbar" aria-valuemin="0" aria-valuemax="${state.dailyGoal}" aria-valuenow="${state.today.xp}"><i style="width:${Math.min(100, (state.today.xp / state.dailyGoal) * 100)}%"></i></div>
-        <span title="Words learned in ${esc(LG.LANGS[lang].name)}">📘 <b>${learned}</b> · Lv ${S.level(state, lang)}</span>
-        <span title="Achievements">🏆 <b>${ach}</b>/${S.ACHIEVEMENTS.length}</span>`;
+      stats.innerHTML = `${ring()}<span class="dgs-xp">${state.today.xp}/${state.dailyGoal}</span><span class="dgs-streak">🔥${state.streak}</span>`;
+      stats.setAttribute("aria-label", `${state.today.xp} of ${state.dailyGoal} XP today, ${state.streak} day streak. Open Vocabulary.`);
       sel.value = api.lang();
+      if (vocabUi && activeTab === "vocab" && !vocabUi.practicing) vocabUi.render();
     }
 
+    // Short, optional messages: XP earned, achievements, streak reminders. They never block the page.
     let toastTimer;
-    function celebrate(list) {
-      if (!list.length) return;
-      const a = list[0];
-      toast.innerHTML = `<b>🏆 Achievement unlocked!</b><span>${a.icon} ${esc(a.title)} · ${esc(a.desc)}</span>`;
-      toast.classList.add("is-on");
+    function showToast(html, ms = 2400, kind = "") {
+      toast.className = `dgs-toast is-on ${kind}`;
+      toast.innerHTML = html;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("is-on"), 4000);
-      setTimeout(() => { SND.play("celebrate"); mascot.set("celebrate", 1800); }, 600);
+      toastTimer = setTimeout(() => toast.classList.remove("is-on"), ms);
+    }
+    function celebrate(list) {
+      if (!list.length || !cfg().achievementAnimations) return;
+      const a = list[0];
+      showToast(`<b>🏆 Achievement unlocked!</b><span>${a.icon} ${esc(a.title)} · ${esc(a.desc)}</span>`, 4000, "is-award");
+      setTimeout(() => { SND.play("celebrate"); owl("celebrate", null, 1800); }, 600);
     }
 
-    // All profile changes go through here: saves, refreshes the footer and celebrates achievements.
+    // The mascot: small, in the header. It reacts now and then; messages show in a slim line under the tabs.
+    let statusTimer;
+    function owl(mood, text, holdMs) {
+      const c = cfg();
+      if (!c.celebrateCorrect && (mood === "cheer" || mood === "celebrate")) mood = "idle";
+      mascot.set(c.animations ? mood : "idle", holdMs);
+      if (text == null) return;
+      status.innerHTML = text;
+      status.hidden = !text;
+      clearTimeout(statusTimer);
+      if (text && mood !== "think") statusTimer = setTimeout(() => (status.hidden = true), 5000);
+    }
+
+    // All profile changes go through here: saves, refreshes progress, shows XP and achievements.
     async function update(fn) {
       let fresh = [];
+      const xpBefore = state.today.xp;
       state = await S.update(async (s) => { await fn(s); fresh = S.checkAchievements(s); });
       refreshStats();
-      celebrate(fresh);
+      const gained = state.today.xp - xpBefore;
+      if (fresh.length && cfg().achievementAnimations) celebrate(fresh);
+      else if (gained > 0 && cfg().xpNotifications) {
+        const goal = xpBefore < state.dailyGoal && state.today.xp >= state.dailyGoal;
+        showToast(`<b>+${gained} XP</b>${goal ? `<span>Daily goal reached! 🔥 ${state.streak} day streak</span>` : ""}`, goal ? 3200 : 1600, "is-xp");
+      }
       return state;
     }
 
-    // Changes from other tabs, the popup or another device (via sync).
+    function streakReminder() {
+      if (!cfg().streakReminders || state.streak < 1 || state.today.xp > 0) return;
+      owl("idle", `🔥 Keep your ${state.streak}-day streak: answer one question today.`);
+    }
+
+    // Changes from other tabs, the popup, the settings page or another device (via sync).
     chrome.storage.onChanged.addListener(async (changes, area) => {
       if (area !== "local" || !changes[S.KEY]) return;
       const n = changes[S.KEY].newValue;
       if (!n) return;
       const langChanged = n.lang !== state.lang;
+      const wasEnabled = enabled();
       state = S.normalize(n);
-      SND.setEnabled(state.sound !== false);
+      S.applyPrefs(state);
+      applySettings();
       refreshStats();
       updateButtons();
+      applyDock();
+      if (!enabled()) { setState("closed", { remember: false }); hideSelectionButton(); }
+      if (wasEnabled !== enabled()) api.onEnabledChange && api.onEnabledChange(enabled());
       if (langChanged) opts.onLangChange && opts.onLangChange(state.lang);
+    });
+
+    // ---------- Tabs ----------
+    let activeTab = "learn", vocabUi = null, settingsUi = null;
+    function showTab(id) {
+      activeTab = id;
+      tabs.querySelectorAll(".dgs-tabbtn").forEach((b) => {
+        const on = b.id === `dgs-t-${id}`;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      [["learn", body], ["vocab", vocabPane], ["settings", settingsPane]].forEach(([k, p]) => (p.hidden = k !== id));
+      root.dataset.tab = id;
+      if (id === "vocab") {
+        if (!vocabUi) vocabUi = self.DUOOGLE_VOCAB_UI.mount(vocabPane, { lang: () => api.lang(), state: () => state, update, owl,
+          onOpenWord: (w) => { showTab("learn"); api.onOpenWord && api.onOpenWord(w); } });
+        else if (!vocabUi.practicing) vocabUi.render();
+      }
+      if (id === "settings" && !settingsUi) settingsUi = self.DUOOGLE_SETTINGS_UI.mount(settingsPane, { mode: "stacked", showFullLink: true, onShowVocab: () => showTab("vocab") });
+      content.scrollTop = 0;
+    }
+    tabs.addEventListener("keydown", (e) => {
+      const i = TABS.findIndex(([id]) => id === activeTab);
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      const visible = TABS.filter(([id]) => !(layout === "mobile" && id === "settings"));
+      const j = (visible.findIndex(([id]) => id === TABS[i][0]) + d + visible.length) % visible.length;
+      showTab(visible[j][0]);
+      tabs.querySelector(`#dgs-t-${visible[j][0]}`).focus();
     });
 
     // ---------- Selection button ----------
     let selAction = null;
     function showSelectionButton(rect, onTap, label = "Translate") {
+      if (!enabled()) return;
       selAction = onTap;
       const mobile = layout === "mobile";
       selBtn.classList.toggle("is-touch", mobile || layout === "tablet");
@@ -353,8 +447,9 @@
     selBtn.addEventListener("click", (e) => { e.preventDefault(); const a = selAction; hideSelectionButton(); a && a(); });
 
     // Generic selection watcher for ordinary web pages (mouse, keyboard and touch selection).
-    function watchSelection(onText, { maxLen = 300, allowEditable = false } = {}) {
-      let timer, pointerDown = false;
+    // direct(): when true, open straight away instead of showing the floating button.
+    function watchSelection(onText, { maxLen = 300, allowEditable = false, direct = null } = {}) {
+      let timer, pointerDown = false, lastDirect = "";
       const check = () => {
         if (pointerDown) return;
         const s = getSelection();
@@ -367,6 +462,7 @@
         const rects = [...range.getClientRects()].filter((r) => r.width || r.height);
         const r = rects[rects.length - 1] || range.getBoundingClientRect();
         if (!r || (!r.width && !r.height)) return;
+        if (direct && direct() && enabled()) { if (text !== lastDirect) { lastDirect = text; hideSelectionButton(); onText(text, r); } return; }
         showSelectionButton(r, () => onText(text, r));
       };
       const schedule = (ms) => { clearTimeout(timer); timer = setTimeout(check, ms); };
@@ -380,24 +476,27 @@
     let override = null;
     const api = {
       host, root, frame, body, content, layout: () => layout, get state() { return state; },
+      settings: cfg, style, enabled, manual, showTab, tab: () => activeTab, toast: showToast,
       lang: () => override || state.lang,
       setLangOverride(l) { override = l && LG.LANGS[l] ? l : null; sel.value = api.lang(); refreshStats(); },
       clearLangOverride() { override = null; },
       open(mode = "preview", o) { setState(layout === "mobile" ? mode : "open", o); },
       expand() { setState("open", { remember: false }); },
       close() { setState("closed"); },
-      isOpen, setState, remembered, update, refreshStats, celebrate,
-      owl(mood, text, holdMs) { mascot.set(mood, holdMs); if (text != null) bubble.innerHTML = text; },
+      isOpen, setState, remembered, update, refreshStats, celebrate, owl,
       setBadge(text) {
         root.querySelectorAll(".dgs-badge").forEach((b) => { b.hidden = !text; b.textContent = text || ""; });
       },
       showSelectionButton, hideSelectionButton, watchSelection,
       scrollTop() { content.scrollTop = 0; },
-      onStateChange: null, onLayout: null,
+      onStateChange: null, onLayout: null, onEnabledChange: null, onOpenWord: null,
     };
+    applySettings();
+    showTab("learn");
     applyLayout();
     refreshStats();
     setState(remembered(), { remember: false });
+    setTimeout(streakReminder, 1500);
     return api;
   }
 

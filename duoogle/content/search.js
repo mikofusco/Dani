@@ -8,7 +8,7 @@
 
   async function start() {
     shell = await self.DUOOGLE_SHELL.create({
-      site: "search", side: "left", dock: true, defaultOpen: true,
+      site: "search", dock: true, defaultOpen: true,
       fab: { right: "16px", bottom: "calc(84px + env(safe-area-inset-bottom))" },
       onLangChange: () => { shell.clearLangOverride(); view.refresh(); },
     });
@@ -19,15 +19,18 @@
       shell.open("preview");
       shell.scrollTop();
     });
+    shell.onEnabledChange = (on) => { rawQuery = null; if (on) run(); };
     run();
     setInterval(run, 800); // Google can change the search without a full page load.
   }
 
   function run() {
     const raw = getQuery();
-    if (!raw || raw === rawQuery) return;
+    if (!raw || raw === rawQuery || !shell.enabled()) return;
     rawQuery = raw;
-    const parsed = LG.parseQuery(raw);
+    const c = shell.settings();
+    // "cat in French" switches language for this search, unless Settings say to always use the learning language.
+    const parsed = c.autoDetect && !c.preferMyLanguage ? LG.parseQuery(raw) : { text: raw, lang: null };
     shell.setLangOverride(parsed.lang && LG.LANGS[parsed.lang] ? parsed.lang : null);
     view.setQuery(parsed.text);
     view.show(parsed.text, { force: true });

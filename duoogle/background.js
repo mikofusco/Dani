@@ -61,6 +61,10 @@ async function translateMany(lines, tl, sl = "en") {
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === "translate") { translate(msg.text, msg.tl, msg.sl).then(reply); return true; }
   if (msg.type === "translateMany") { translateMany(msg.lines, msg.tl, msg.sl).then(reply); return true; }
+  // Settings → Privacy: remove the synced copy (other devices keep their own local copy until they sync again).
+  if (msg.type === "clearSynced") { chrome.storage.sync.clear().then(() => reply({ ok: true }), () => reply({ ok: false })); return true; }
+  if (msg.type === "syncNow") { pushNow().then(() => reply({ ok: true })); return true; }
+  if (msg.type === "openOptions") { chrome.runtime.openOptionsPage(); reply({ ok: true }); }
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
@@ -83,8 +87,13 @@ async function writeLocal(state) {
   applying = Date.now();
   await chrome.storage.local.set({ [ST.KEY]: state });
 }
+const syncOn = async () => {
+  const st = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
+  return !st || !st.settings || st.settings.sync !== false;
+};
 async function pullNow() {
   try {
+    if (!(await syncOn())) return;
     const remote = await SYNC.pull();
     if (!remote) return pushSoon();
     const local = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
@@ -96,6 +105,7 @@ async function pullNow() {
 }
 async function pushNow() {
   try {
+    if (!(await syncOn())) return;
     const local = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
     if (!local) return;
     const remote = await SYNC.pull();
@@ -106,7 +116,20 @@ async function pushNow() {
 }
 function pushSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 3000); }
 
+// Optional learning reminder: a small dot on the toolbar icon while today's goal isn't reached.
+async function updateBadge() {
+  const raw = (await chrome.storage.local.get(ST.KEY))[ST.KEY];
+  const st = raw && ST.normalize(raw);
+  const show = st && st.settings.reminders && st.today.xp < st.dailyGoal;
+  try {
+    await chrome.action.setBadgeBackgroundColor({ color: "#58CC02" });
+    await chrome.action.setBadgeText({ text: show ? "•" : "" });
+    await chrome.action.setTitle({ title: show ? `Duoogle: ${st.dailyGoal - st.today.xp} XP to today's goal` : "Duoogle" });
+  } catch {}
+}
+
 chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area === "local" && changes[ST.KEY]) updateBadge();
   if (area === "local" && changes[ST.KEY]) {
     if (Date.now() - applying < 500) return; // our own merge
     pushSoon();
@@ -116,4 +139,5 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     if (meta && meta.device !== (await deviceId())) pullNow();
   }
 });
-chrome.runtime.onStartup.addListener(pullNow);
+chrome.runtime.onStartup.addListener(() => { pullNow(); updateBadge(); });
+updateBadge();

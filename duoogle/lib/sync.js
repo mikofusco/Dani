@@ -22,6 +22,7 @@
       learned: st.learned, stats: Object.fromEntries(statKeys.map((k) => [k, st.stats[k]])), saved, removed,
       history: st.history.slice(0, keepHist), totalCorrect: st.totalCorrect, totalAnswered: st.totalAnswered,
       quiz: st.quiz, achievements: st.achievements, sites: st.sites, langsUsed: st.langsUsed, updatedAt: st.updatedAt,
+      settings: st.settings, resetAt: st.resetAt || 0,
     };
   }
 
@@ -52,7 +53,11 @@
     const A = S.normalize(local), B = S.normalize(remote);
     const newer = (B.updatedAt || 0) > (A.updatedAt || 0) ? B : A;
     const m = S.normalize(structuredClone(A));
-    for (const k of ["lang", "dailyGoal", "sound", "otherSites"]) m[k] = newer[k];
+    for (const k of ["lang", "dailyGoal", "sound", "otherSites", "settings"]) m[k] = structuredClone(newer[k]);
+    // A progress reset on one device wins over older progress from another.
+    const resetA = A.resetAt || 0, resetB = B.resetAt || 0;
+    if (resetB > resetA && (A.updatedAt || 0) < resetB) return S.normalize(structuredClone(B));
+    if (resetA > resetB && (B.updatedAt || 0) < resetA) return S.normalize(structuredClone(A));
     for (const k of ["xpTotal", "totalCorrect", "totalAnswered"]) m[k] = Math.max(A[k] || 0, B[k] || 0);
     if ((B.lastLessonDay || "") > (A.lastLessonDay || "")) { m.lastLessonDay = B.lastLessonDay; m.streak = B.streak; }
     else if (B.lastLessonDay === A.lastLessonDay) m.streak = Math.max(A.streak, B.streak);

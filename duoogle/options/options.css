@@ -1,0 +1,15 @@
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+html, body { margin: 0; background: #F7F7F7; min-height: 100%; }
+body.dark { background: #17181A; }
+.o-root { max-width: 1040px; margin: 0 auto; padding: 20px 20px 40px; background: transparent; }
+.o-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; line-height: 0; }
+.o-title { font-size: 26px; font-weight: 900; letter-spacing: -.4px; line-height: 1; }
+.o-sub { font-size: 18px; font-weight: 800; color: var(--muted); line-height: 1; }
+#settings { background: var(--bg); border: 2px solid var(--line); border-radius: 20px; overflow: hidden; }
+#settings .ds { min-height: 70vh; }
+.o-back { margin: 14px 16px 0; }
+#vocab { padding: 8px 16px 20px; max-width: 560px; }
+@media (max-width: 640px) {
+  .o-root { padding: 12px 10px 24px; }
+  #settings { border-radius: 16px; }
+}

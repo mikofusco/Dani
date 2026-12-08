@@ -27,7 +27,9 @@
     } catch { return null; }
   }
 
-  async function translateText(text, lang) {
+  // o: { autoDetect (default true): spot text already in the learning language and explain it instead,
+  //      native: the learner's language for those explanations (default English) }
+  async function translateText(text, lang, o = {}) {
     let r = await Q.send({ type: "translate", text, tl: lang });
     if (!r || !r.ok) r = await chromeTranslate(text, lang);
     if (!r || !r.ok) return null;
@@ -36,7 +38,7 @@
     // Single words are sometimes mis-detected (e.g. "mariposa" read as English and returned unchanged).
     const unchanged = r.text.trim().toLowerCase() === text.trim().toLowerCase();
     let back = null;
-    if ((base(r.src) === base(lang) || unchanged) && base(lang) !== "en") {
+    if (o.autoDetect !== false && (base(r.src) === base(lang) || unchanged) && base(lang) !== "en") {
       back = await Q.send({ type: "translate", text, tl: "en", sl: lang });
       if (back && back.ok && back.text.trim().toLowerCase() === text.trim().toLowerCase()) back = null; // same word in both
     }
@@ -45,6 +47,10 @@
       f = { en: back.text, word: text, lang, src: lang, reversed: true, engine: back.engine,
         pron: pronFor(text, lang, back.srcTranslit && !/[ˈˌ]/.test(back.srcTranslit) ? back.srcTranslit : ""),
         pos: (back.dict[0] || {}).pos || "", alts: [] };
+      if (o.native && base(o.native) !== "en" && base(o.native) !== base(lang)) {
+        const m = await Q.send({ type: "translate", text, tl: o.native, sl: lang });
+        if (m && m.ok) f.meaning = m.text;
+      }
     } else {
       f = { en: text, word: r.text, lang, src: r.src, engine: r.engine, pron: pronFor(r.text, lang, r.translit),
         pos: (r.dict[0] || {}).pos || "", same: unchanged,

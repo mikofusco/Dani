@@ -189,7 +189,11 @@
     card.innerHTML = "";
     const head = el("div", "dgd-head");
     const owl = el("div", "dgd-owl");
-    mascot = M.create(46);
+    mascot = M.create(30);
+    // Match the theme, layout and animation settings of the main panel.
+    root.classList.toggle("dark", shell.root.classList.contains("dark"));
+    root.classList.toggle("dg-still", shell.root.classList.contains("dg-still"));
+    root.dataset.density = shell.settings().density;
     owl.append(mascot.el);
     const bubble = el("div", "dgd-bubble");
     const sel = el("select", "dg-lang-select");
@@ -205,7 +209,12 @@
     card.append(head, body);
     return {
       body,
-      owl: (mood, text, hold) => { mascot.set(mood, hold); if (text != null) bubble.innerHTML = text; },
+      owl: (mood, text, hold) => {
+        const c = shell.settings();
+        if (!c.celebrateCorrect && (mood === "cheer" || mood === "celebrate")) mood = "idle";
+        mascot.set(c.animations ? mood : "idle", hold);
+        if (text != null) bubble.innerHTML = text;
+      },
       anchor,
     };
   }
@@ -232,7 +241,8 @@
     ui.owl("think", `Ooh, what's this in ${LN}?`);
     ui.body.innerHTML = `<div class="dgd-original">${esc(text)}</div><div class="dg-skel"><i></i><i></i></div>`;
     place(card, anchor);
-    const f = await T.translate(text, state.lang);
+    const c = shell.settings();
+    const f = await T.translate(text, state.lang, { autoDetect: c.autoDetect, native: c.nativeLang });
     if (my !== loadToken) return;
     if (!f) {
       ui.owl("sad", "I couldn't reach the translator.");
@@ -251,7 +261,7 @@
 
   function showTranslation(ui, f) {
     const lang = f.lang, LN = LG.LANGS[lang].name;
-    const shown = f.reversed ? f.en : f.word, from = f.reversed ? f.word : f.en;
+    const shown = f.reversed ? f.meaning || f.en : f.word, from = f.reversed ? f.word : f.en;
     const isTranslit = !/[a-z]/i.test(f.word);
     const saved = S.isSaved(state, lang, f.en);
     ui.owl("think", f.reversed ? `That's ${LN}! It means:` : f.same ? `Same word in ${LN}!` : `Here it is in ${LN}!`);
@@ -312,6 +322,7 @@
   // ---------- Watching the document ----------
   async function check() {
     pending = null;
+    if (!shell.enabled()) { hideAll(); return; }
     const rects = selectionRects();
     if (!rects.length) { if (!card || !card.matches(":hover")) hideAll(); return; }
     const anchor = unionRect(rects);
@@ -324,7 +335,9 @@
       });
       return;
     }
-    if (text) open(text, anchor);
+    // Settings › Where it works › Google Docs: "Side panel" skips the small pop-up.
+    if (text && shell.style() === "panel") openPanel(text);
+    else if (text) open(text, anchor);
     else if (!card) showChip(anchor);
     else place(card, anchor);
   }

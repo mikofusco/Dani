@@ -15,7 +15,7 @@ Student project: a fictional Google × Duolingo collaboration, not affiliated wi
 4. Click **Load unpacked** and choose the `duoogle` folder.
 5. Search anything on Google, for example *good morning* or *beautiful in French*.
 
-Pin the extension (puzzle-piece icon → pin) to open the progress popup.
+Pin the extension (puzzle-piece icon → pin) to open the popup (Learn · Vocabulary · Settings). Right-click it → **Options** for the full settings page.
 
 ### Phones and tablets
 Chrome for Android and Safari on iPhone/iPad **don't run extensions**, so Duoogle can't work there.
@@ -31,11 +31,49 @@ The mobile build is for **Firefox for Android**, which does run extensions:
 To try the mobile design without a phone, use Chrome's **device toolbar** (DevTools → Ctrl+Shift+M / ⌘⇧M →
 pick a phone) and reload the page. Duoogle switches to the floating Bongo button and bottom sheet automatically.
 
+## Simple by default
+
+Every translation shows just the essentials: **the selected text, the translation, pronunciation with 🔊, one example and ☆ Save**
+(🐢 slow audio and ⧉ copy are small icons next to Save). Everything else is one tap away in collapsible sections:
+**More examples**, **Related vocabulary** (or *Useful words* for sentences), **Grammar** (part of speech, other meanings,
+French adjective forms) and **Practice** (the 15-format question card and a 20-second lesson). Sections load only when opened.
+
+Three tabs everywhere (panel, phone sheet and toolbar popup):
+
+| Learn | Vocabulary | Settings |
+|---|---|---|
+| Translations, sections above, quizzes | XP ring, streak, words learned, accuracy, level · saved words · recent words · achievements · **Practice saved words** | Six categories, saved instantly with a "✓ Saved" note |
+
+The header is one slim row: small Bongo, language, today's XP and streak, close. Bongo appears small and reacts now and
+then; messages show in a slim line that disappears after a few seconds.
+
+![Settings page](screenshots/settings.png)
+
+| Dark theme, panel on the right, only Multiple choice | Phone: ⚙ Settings in the bottom sheet |
+|---|---|
+| ![](screenshots/search-dark.png) | <img src="screenshots/phone-settings.png" width="260"> |
+
+## Settings
+
+Open them from the **Settings** tab, the ⚙ on phones, or the full page (popup ⚙ / extension **Options**): a left menu on
+desktop, a stacked list on phones. Every option has a short description; **Reset all settings to default** is at the bottom of the menu.
+
+| Category | Options |
+|---|---|
+| 🌐 Language | Language you're learning · your own language (meanings of words already in the learning language are shown in it) · pronunciation accent (Spain/Mexico Spanish, France/Canada French, Brazil/Portugal Portuguese, Mandarin/Taiwan, Germany/Austria, Netherlands/Belgium, Arabic regions) · automatic language detection · always use my learning language |
+| 🎯 Learning | Difficulty Auto/Beginner/Intermediate/Advanced · mini-quiz every search / occasionally (every 3rd) / when I ask · open quizzes automatically · questions per session (1–10, with a summary at the end) · daily goal · **pick any of the 15 question types** (at least one stays on) · examples / related vocabulary / grammar on or off |
+| 🎨 Appearance | Light / Dark / System · Compact / Standard / Expanded (all sections open) · mascot animations · floating button and tab · panel on the left or right · open automatically or when I ask |
+| 🧭 Where it works | On/off for Google Search, Docs, Maps and other websites, each with a style: Search side panel or icon only · Docs small pop-up or side panel · Maps dropdown or full side panel · other sites floating icon or open the panel on highlight |
+| 🏆 Rewards & reminders | Learning reminders (a dot on the toolbar icon until today's goal is reached) · streak reminders · XP notifications · achievement celebrations · mascot celebrates correct answers · sound effects |
+| 🔒 Privacy & data | What is stored and where · save my learning activity · sync across devices · view saved words · clear history · delete saved words · reset progress · remove the synced copy. Deleting, resetting and clearing always ask first. |
+
+Settings sync between devices like the rest of your profile. Window size, panel width and open/closed state stay per device.
+
 ## Works on every screen
 
 | | Desktop | Tablet | Phone |
 |---|---|---|---|
-| Panel | Side panel (left), slides open, **drag the edge to resize**, collapses to a Bongo tab | Narrower overlay panel | Floating Bongo → **preview sheet** (translation, pronunciation, example) → **expanded sheet** (quiz, vocabulary, progress) |
+| Panel | Side panel (left or right), slides open, **drag the edge to resize**, collapses to a Bongo tab | Narrower overlay panel | Floating Bongo → **preview sheet** (translation, pronunciation, example, Save) → **expanded sheet** (sections and tabs); ⚙ opens Settings |
 | Open / close | Bongo tab, highlight text, or **Alt+Shift+D** | Same, with larger touch targets | Tap Bongo; drag the sheet's handle up/down; ✕ minimizes to Bongo and keeps your word on its badge |
 | Remembers | Open/closed and width per site | Same | Preview or minimized |
 | Sideways phone | | | The sheet becomes a side sheet so the page stays visible |
@@ -49,7 +87,7 @@ arrow keys on the resize handle.
 - **Google Search**: the panel opens beside the results and pushes them over (desktop) so nothing is covered. It translates your search, or any words you tap or highlight.
 - **Google Docs**: highlight text for the small pop-up, then **More** opens the full panel on the left. On phones, a Bongo button below your selection opens the bottom sheet. Duoogle **never edits your document**. Copy puts the translation on your clipboard only when you press it.
 - **Google Maps**: a Bongo tab on the right edge opens a dropdown panel that leaves the search box, place panel, zoom and account buttons visible. It lists what Maps shows as text (place name, category, address, description, reviews, directions) to translate with one tap. It also has travel phrases and a travel quiz. On phones the Bongo button sits on the left edge, away from Maps' own buttons. *Street names drawn on the map picture itself are images, so they can't be read.*
-- **Any other website**: select text and a Bongo **Translate** button appears. Nothing is shown before that, and you can switch it off in the popup.
+- **Any other website**: select text and a Bongo **Translate** button appears. Nothing is shown before that. Turn it off, or have the panel open directly, in Settings › Where it works.
 - **Pages where extensions can't run** (browser settings, extension stores, PDFs in some browsers): use the **Translate anything** box in the toolbar popup.
 
 ![Maps panel](screenshots/maps-panel.png)
@@ -72,7 +110,7 @@ arrow keys on the resize handle.
   all pick out the word you mean, and use the language you name for that search.
   Search operators like `site:` or `-word` are ignored.
 - Words that are the same in both languages (like *pizza*) are labeled as such.
-- Change the language right on the card or in the popup.
+- Change the language in the panel header, the popup or Settings.
 
 Translations come from Google Translate's public web endpoint, with MyMemory and then Chrome's built-in on-device translator as backups. No API key or account needed.
 
@@ -127,7 +165,7 @@ Pressing **Ctrl+C / ⌘C** on any highlight also translates it.
 ### Sounds
 Original sound effects, generated in the browser (no audio files): a bright rising chime for correct answers,
 a soft low "bonk" for wrong ones, a tick for each matched pair and a short fanfare when you finish a lesson or hit your daily goal.
-Turn them off with the 🔔 button on the card or in the popup.
+Turn them off in Settings › Rewards & reminders.
 
 ### Progress, achievements and sync
 - **One learning profile on every device**: language, saved words, recent translations, quiz history, XP, streak,
@@ -135,8 +173,8 @@ Turn them off with the 🔔 button on the card or in the popup.
   Firefox Sync between Firefox on desktop and Android). Progress from two devices is merged, not overwritten,
   and a word you delete on one device stays deleted on the others.
 - **11 achievements** (first word, 3- and 7-day streaks, 100/500 XP, try 10 question types, use Duoogle in Search + Docs + Maps…), celebrated by Bongo.
-- Daily XP goal ring, day streak, words learned and accuracy (toolbar popup).
-- Save any translation to your word list (☆ Save) and practice saved or recent words from the popup.
+- Daily XP goal ring, day streak, words learned and accuracy (Vocabulary tab).
+- Save any translation to your word list (☆ Save) and practice saved or recent words from the Vocabulary tab: each question uses a different word.
 - Difficulty adapts as you learn more: wrong answer choices become the same kind of word as the answer.
 
 ## Customizing
@@ -146,7 +184,9 @@ Turn them off with the 🔔 button on the card or in the popup.
 - **XP rules**: see `XP_PER_CORRECT` and `PERFECT_BONUS` in `lib/lesson-ui.js`.
 
 ## Privacy
-Progress is stored in your browser and synced by your browser account's own sync (no Duoogle server).
+Duoogle stores your settings, saved words, recent translations, quiz results, XP, streak and achievements in your browser,
+and (if sync is on) in your browser account's sync storage. There is no Duoogle server. Turn off **Save my learning activity**
+to stop keeping recent translations and per-word results, or **Sync** to keep everything on one device.
 Text you choose to translate is sent to Google Translate (or MyMemory as a backup). Nothing else leaves your browser.
 
 Because Duoogle offers translation on any website, the browser warns that it can "read and change data on all websites".

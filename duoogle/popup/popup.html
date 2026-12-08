@@ -11,71 +11,39 @@
   <div class="dg-root" id="app">
     <header class="p-head">
       <div class="p-owl" id="owl"></div>
-      <div>
-        <div class="p-title" id="logo"></div>
-        <div class="p-sub" id="greet"></div>
-      </div>
+      <div class="p-title" id="logo"></div>
+      <div class="dg-spacer"></div>
+      <select class="dg-lang-select" id="lang" aria-label="Language you're learning"></select>
+      <button class="dg-icon-btn" id="gear" title="Open the full settings page" aria-label="Open the full settings page">⚙</button>
     </header>
 
-    <form class="p-translate" id="tform" autocomplete="off">
-      <label for="tinput" class="dg-section">Translate anything</label>
-      <div class="p-trow"><input id="tinput" type="text" placeholder="Type a word or phrase…" maxlength="250" spellcheck="false"><button class="dg-btn" id="tgo">Go</button></div>
-      <div id="tresult" class="p-tresult" aria-live="polite"></div>
-    </form>
+    <nav class="dgs-tabs p-tabs" role="tablist">
+      <button class="dgs-tabbtn" role="tab" id="t-learn" aria-controls="p-learn">Learn</button>
+      <button class="dgs-tabbtn" role="tab" id="t-vocab" aria-controls="p-vocab">Vocabulary</button>
+      <button class="dgs-tabbtn" role="tab" id="t-settings" aria-controls="p-settings">Settings</button>
+    </nav>
 
-    <section class="p-goal">
-      <div class="p-ring" id="ring"></div>
-      <div class="p-goal-text">
-        <b id="goalText"></b>
-        <span id="goalSub"></span>
+    <section id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+      <form class="p-translate" id="tform" autocomplete="off">
+        <label for="tinput" class="dg-section">Translate anything</label>
+        <div class="p-trow"><input id="tinput" type="text" placeholder="Type a word or phrase…" maxlength="250" spellcheck="false"><button class="dg-btn" id="tgo">Go</button></div>
+        <div id="tresult" class="p-tresult" aria-live="polite"></div>
+      </form>
+      <button class="p-goal" id="goal" title="See your progress">
+        <span class="p-ring" id="ring"></span>
+        <span class="p-goal-text"><b id="goalText"></b><span id="goalSub"></span></span>
+      </button>
+      <button class="dg-btn dg-btn-grow p-practice" id="practice">Practice now</button>
+      <div class="p-lesson" id="lessonArea" hidden>
+        <div class="p-status" id="lessonBubble" aria-live="polite"></div>
+        <div id="lessonRoot"></div>
       </div>
+      <p class="p-hint">Tip: highlight text on any page, search on Google, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>.</p>
     </section>
-
-    <section class="p-stats">
-      <div class="p-stat"><span class="p-emoji">🔥</span><b id="streak">0</b><small>day streak</small></div>
-      <div class="p-stat"><span class="p-emoji">⚡</span><b id="xp">0</b><small>total XP</small></div>
-      <div class="p-stat"><span class="p-emoji">📘</span><b id="learned">0</b><small>words learned</small></div>
-      <div class="p-stat"><span class="p-emoji">🎯</span><b id="acc">–</b><small>accuracy</small></div>
-    </section>
-
-    <div id="lessonArea" class="p-lesson" hidden>
-      <div class="dg-owl-row"><div class="dg-owl" id="lessonOwl"></div><div class="dg-bubble" id="lessonBubble"></div></div>
-      <div id="lessonRoot"></div>
-    </div>
-
-    <button class="dg-btn p-practice" id="practice">Practice now</button>
-
-    <section class="p-settings">
-      <label>I'm learning
-        <select id="lang"></select>
-      </label>
-      <label>Sound effects
-        <select id="sound"><option value="on">🔔 On</option><option value="off">🔇 Off</option></select>
-      </label>
-      <label>Daily goal
-        <select id="goal">
-          <option value="10">Casual · 10 XP</option>
-          <option value="20">Regular · 20 XP</option>
-          <option value="30">Serious · 30 XP</option>
-          <option value="50">Intense · 50 XP</option>
-        </select>
-      </label>
-    </section>
-
-    <label class="p-switch"><input type="checkbox" id="other"> Show Bongo when I select text on other websites</label>
-
-    <section>
-      <div class="dg-section">Achievements <span id="achCount"></span></div>
-      <div class="p-ach" id="ach"></div>
-    </section>
-
-    <section>
-      <div class="dg-section">My saved words <span id="savedCount"></span></div>
-      <ul class="p-saved" id="saved"></ul>
-    </section>
-
-    <footer class="p-foot">Level <b id="level">1</b> · Synced to every browser signed in to your account<br>Works in Google Search, Docs, Maps and on other websites</footer>
+    <section id="p-vocab" role="tabpanel" aria-labelledby="t-vocab" hidden></section>
+    <section id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden></section>
   </div>
+
   <script src="../data/vocab.js"></script>
   <script src="../lib/language.js"></script>
   <script src="../lib/mascot.js"></script>
@@ -84,7 +52,10 @@
   <script src="../lib/sound.js"></script>
   <script src="../lib/lesson-ui.js"></script>
   <script src="../lib/quiz.js"></script>
+  <script src="../lib/questions.js"></script>
   <script src="../lib/translator.js"></script>
+  <script src="../lib/vocab-ui.js"></script>
+  <script src="../lib/settings-ui.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
